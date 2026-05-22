@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.DS_Store
+.env
+npm-debug.log*
+
+# Coverage reports
+coverage/
+
+# Toko sepatu app build output
+examples/toko-sepatu-app/node_modules/
+examples/toko-sepatu-app/build/
+examples/toko-sepatu-app/.env
+
+# Dokumen pribadi
+*.docx
+*.docx.txt
