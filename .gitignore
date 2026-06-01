@@ -15,3 +15,7 @@ examples/toko-sepatu-app/.env
 # Dokumen pribadi
 *.docx
 *.docx.txt
+
+# Editor / IDE settings
+.vscode/
+.idea/
