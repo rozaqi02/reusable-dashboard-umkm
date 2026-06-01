@@ -12,28 +12,7 @@
  * - Tabel `customers`: id, name
  */
 
-function toNumber(value) {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-function buildDayBuckets(daysWindow, fromISO, dateLocale) {
-  const start = new Date(fromISO);
-  return Array.from({ length: daysWindow }).map((_, index) => {
-    const day = new Date(start);
-    day.setDate(start.getDate() + index);
-    return {
-      dateKey: day.toISOString().slice(0, 10),
-      label: day.toLocaleDateString(dateLocale, {
-        day: "2-digit",
-        month: "short",
-      }),
-      count: 0,
-      revenue: 0,
-      pendingCount: 0,
-    };
-  });
-}
+import { toNumber, buildDayBuckets } from "../utils/adapterHelpers.js";
 
 /**
  * Membuat state kosong yang sesuai dengan kontrak data dummy UMKM.

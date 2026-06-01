@@ -80,14 +80,9 @@ export {
   resolveDateRange,
 } from "./utils/dateRange.js";
 export { formatDate, formatIDR, shortId } from "./utils/formatters.js";
+export {
+  toNumber,
+  buildDayBuckets,
+  sortMapEntries,
+} from "./utils/adapterHelpers.js";
 
-// ──────────────────────────────────────────────────────────────────────────────
-// Backward-compatible aliases for consumer API.
-// ──────────────────────────────────────────────────────────────────────────────
-export { createCidikaSupabaseSource as createSupabaseSource } from "./data-source/cidikaSupabaseSource.js";
-export { adaptCidikaDashboardData as adaptDashboardData } from "./data-adapter/cidikaDashboardAdapter.js";
-
-// Legacy widget exports (deprecated, prefer Atomic Design components)
-export { default as StatCardWidget } from "./presentation/molecules/StatCard.jsx";
-export { default as ChartCardWidget } from "./presentation/organisms/ChartCard.jsx";
-export { default as RecentTableWidget } from "./presentation/organisms/DataTable.jsx";

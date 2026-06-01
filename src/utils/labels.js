@@ -51,6 +51,12 @@ export function createDashboardLabels(t) {
     conversionRate: t("admin.dashboard.cards.conversionRate", {
       defaultValue: "Conversion Rate",
     }),
+    totalProducts: t("admin.dashboard.cards.totalProducts", {
+      defaultValue: "Total Products",
+    }),
+    totalCustomers: t("admin.dashboard.cards.totalCustomers", {
+      defaultValue: "Total Customers",
+    }),
     dailyTrends: t("admin.dashboard.sections.dailyTrends", {
       defaultValue: "Daily Trends",
     }),

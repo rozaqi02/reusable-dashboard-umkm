@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { resolveIcon } from "./atoms/Icon.jsx";
+import Icon from "./atoms/Icon.jsx";
 import SkeletonLoader from "./atoms/SkeletonLoader.jsx";
 import Typography from "./atoms/Typography.jsx";
 import Button from "./atoms/Button.jsx";
@@ -41,7 +41,7 @@ export function ReusableDashboardView({
   dateLocale,
   liveUpdateEnabled,
 }) {
-  const RefreshIcon = resolveIcon("RotateCcw");
+
 
   return (
     <div className="container mt-3 space-y-4">
@@ -63,7 +63,7 @@ export function ReusableDashboardView({
                 onClick={() => onRefresh()}
                 title={labels.refresh}
               >
-                <RefreshIcon size={16} />
+                <Icon name="RotateCcw" size={16} />
               </Button>
             </div>
 
@@ -124,10 +124,7 @@ export function ReusableDashboardView({
       {/* Data Table (Organism) */}
       <div className="card p-4">
         <Typography variant="h3" className="flex items-center gap-2 mb-3">
-          {(() => {
-            const TableIcon = resolveIcon(config.widgets.table.icon);
-            return <TableIcon size={18} />;
-          })()}
+          <Icon name={config.widgets.table.icon} size={18} />
           {labels[config.widgets.table.label] || config.widgets.table.label}
         </Typography>
         {loading ? (

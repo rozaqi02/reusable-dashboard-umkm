@@ -1,6 +1,6 @@
 import React from "react";
 import PropTypes from "prop-types";
-import { resolveIcon } from "../atoms/Icon.jsx";
+import Icon from "../atoms/Icon.jsx";
 
 /**
  * SidebarNavigation — Organism navigasi sidebar dengan daftar menu
@@ -41,7 +41,6 @@ export default function SidebarNavigation({
       <nav className="flex-1 px-2 py-3 space-y-0.5" aria-label="Sidebar navigation">
         {items.map((item) => {
           const isActive = item.id === activeItem;
-          const ItemIcon = item.icon ? resolveIcon(item.icon) : null;
 
           return (
             <button
@@ -57,8 +56,9 @@ export default function SidebarNavigation({
                   : "text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100",
               ].join(" ")}
             >
-              {ItemIcon ? (
-                <ItemIcon
+              {item.icon ? (
+                <Icon
+                  name={item.icon}
                   size={18}
                   className={
                     isActive

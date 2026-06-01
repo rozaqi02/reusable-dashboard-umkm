@@ -2,7 +2,7 @@
 
 Dokumen ini untuk developer aplikasi yang sudah memiliki akses ke package private:
 
-- `@abrorrf/reusable-dashboard`
+- `@rozaqi02/reusable-dashboard`
 
 ## 1) Prasyarat
 
@@ -26,14 +26,14 @@ npm config set //registry.npmjs.org/:_authToken=<NPM_TOKEN>
 
 Opsional `.npmrc` proyek:
 ```ini
-@abrorrf:registry=https://registry.npmjs.org/
+@rozaqi02:registry=https://registry.npmjs.org/
 always-auth=true
 ```
 
 ## 3) Instalasi Package
 
 ```bash
-npm install @abrorrf/reusable-dashboard
+npm install @rozaqi02/reusable-dashboard
 ```
 
 ## 4) Integrasi Dasar
@@ -44,7 +44,7 @@ import {
   useReusableDashboard,
   createSupabaseSource,
   createDashboardAdapter,
-} from "@abrorrf/reusable-dashboard";
+} from "@rozaqi02/reusable-dashboard";
 ```
 
 Langkah integrasi:
@@ -57,13 +57,13 @@ Langkah integrasi:
 ## 5) Update Versi
 
 ```bash
-npm update @abrorrf/reusable-dashboard
+npm update @rozaqi02/reusable-dashboard
 ```
 
 Untuk upgrade mayor:
 
 ```bash
-npm install @abrorrf/reusable-dashboard@2
+npm install @rozaqi02/reusable-dashboard@2
 ```
 
 ## 6) Troubleshooting

@@ -1,6 +1,8 @@
 import React from "react";
 import PropTypes from "prop-types";
 import Button from "../atoms/Button.jsx";
+import Input from "../atoms/Input.jsx";
+import Typography from "../atoms/Typography.jsx";
 import DateRangeFilter from "../molecules/DateRangeFilter.jsx";
 
 /**
@@ -51,14 +53,14 @@ export default function FilterPanel({
 
         {/* Pending Overlay */}
         <label className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl border border-slate-300 dark:border-slate-600">
-          <input
+          <Input
             type="checkbox"
             checked={filters.includePendingOverlay}
             onChange={(event) =>
               onFilterChange("includePendingOverlay", event.target.checked)
             }
           />
-          <span className="text-sm">{labels.showPendingOverlay}</span>
+          <Typography variant="body">{labels.showPendingOverlay}</Typography>
         </label>
 
         {/* Audience */}
@@ -112,7 +114,7 @@ export default function FilterPanel({
           {labels.reset}
         </Button>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-slate-500">{labels.topSort}:</span>
+          <Typography variant="caption">{labels.topSort}:</Typography>
           <select
             className="px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"
             value={filters.sortPkgBy}

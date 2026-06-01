@@ -4,7 +4,7 @@
 
 1. Buat repository baru, disarankan: `reusable-dashboard-umkm`.
 2. Gunakan nama package scoped:
-   - `@abrorrf/reusable-dashboard` (direkomendasikan).
+   - `@rozaqi02/reusable-dashboard` (direkomendasikan).
 3. Pastikan `package.json` berisi:
    - `publishConfig.access = "restricted"`.
    - `files` hanya `dist` dan dokumen penting.

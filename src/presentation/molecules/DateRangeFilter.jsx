@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from "react";
 import PropTypes from "prop-types";
+import Typography from "../atoms/Typography.jsx";
 
 /**
  * Rentang tahun yang diizinkan untuk picker.
@@ -82,9 +83,9 @@ function DatePicker({ value, onChange, disabled = false, label = "" }) {
   return (
     <div className="flex flex-col gap-1">
       {label ? (
-        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <Typography variant="caption" className="font-medium">
           {label}
-        </span>
+        </Typography>
       ) : null}
       <div className="flex items-center gap-1">
         {/* Day */}
