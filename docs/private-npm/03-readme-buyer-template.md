@@ -42,8 +42,8 @@ npm install @rozaqi02/reusable-dashboard
 import {
   ReusableDashboardView,
   useReusableDashboard,
-  createSupabaseSource,
-  createDashboardAdapter,
+  createCidikaSupabaseSource,
+  adaptCidikaDashboardData,
 } from "@rozaqi02/reusable-dashboard";
 ```
 

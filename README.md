@@ -24,14 +24,14 @@ import { supabase } from "./lib/supabaseClient";
 import {
   ReusableDashboardView,
   cidikaWidgetConfig,
-  createSupabaseSource,
-  adaptDashboardData,
+  createCidikaSupabaseSource,
+  adaptCidikaDashboardData,
   createEmptyDashboardData,
   createDashboardLabels,
   useReusableDashboard,
 } from "@rozaqi02/reusable-dashboard";
 
-const source = createSupabaseSource(supabase);
+const source = createCidikaSupabaseSource(supabase);
 
 export default function AdminDashboard() {
   const { t, i18n } = useTranslation();
@@ -42,7 +42,7 @@ export default function AdminDashboard() {
   const state = useReusableDashboard({
     config: cidikaWidgetConfig,
     dataSource: source,
-    adapter: adaptDashboardData,
+    adapter: adaptCidikaDashboardData,
     createEmptyState: createEmptyDashboardData,
     languageCode,
     dateLocale,
@@ -72,15 +72,19 @@ export default function AdminDashboard() {
 ### Config
 - `cidikaWidgetConfig`
 - `dummyUmkmWidgetConfig`
+- `tokoSepatuWidgetConfig`
 
 ### Data Adapter
-- `adaptDashboardData` (`adaptCidikaDashboardData`) — Adapter Cidika Travel
+- `adaptCidikaDashboardData` — Adapter Cidika Travel
 - `createEmptyDashboardData` — Empty state Cidika Travel
-- `adaptDummyUmkmData` — Adapter Dummy UMKM non-travel
+- `adaptDummyUmkmData` — Adapter Dummy UMKM
 - `createEmptyDummyUmkmData` — Empty state Dummy UMKM
+- `adaptTokoSepatuData` — Adapter Toko Sepatu
+- `createEmptyTokoSepatuData` — Empty state Toko Sepatu
 
 ### Data Source
-- `createSupabaseSource` (`createCidikaSupabaseSource`)
+- `createCidikaSupabaseSource`
+- `createTokoSepatuSupabaseSource`
 
 ### Hooks
 - `useReusableDashboard` — Hook utama orkestrasi dashboard
