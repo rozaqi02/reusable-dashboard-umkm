@@ -1,57 +1,107 @@
 # @rozaqi02/reusable-dashboard
 
-Reusable dashboard module untuk aplikasi admin UMKM berbasis React dengan Atomic Design.
+Dashboard UMKM yang dapat digunakan kembali untuk berbagai domain bisnis (travel, toko online, dll). Dibangun dengan React + Atomic Design + Supabase.
 
-## Install (Private npm)
+---
+
+## 📦 Installation
 
 ```bash
-npm login
 npm install @rozaqi02/reusable-dashboard
 ```
 
-## Peer Dependencies
+## ✅ Prerequisites
+
+Pastikan project kamu sudah memiliki:
+
+- **React** >= 18.0.0
+- **Supabase account** dan project yang sudah setup
+- **Node.js** >= 16.x
+
+## 🔧 Setup Dependencies
+
+Install peer dependencies yang dibutuhkan:
 
 ```bash
 npm install react react-dom recharts @supabase/supabase-js lucide-react prop-types
 ```
 
-## Quick Start
+**Optional:** Jika ingin support multi-bahasa (i18n):
+
+```bash
+npm install react-i18next i18next
+```
+
+
+---
+
+## 🚀 Quick Start
+
+### Step 1: Setup Supabase Client
+
+Buat file `src/lib/supabaseClient.js`:
+
+```javascript
+import { createClient } from '@supabase/supabase-js';
+
+const supabaseUrl = process.env.REACT_APP_SUPABASE_URL;
+const supabaseAnonKey = process.env.REACT_APP_SUPABASE_ANON_KEY;
+
+export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+```
+
+Jangan lupa buat file `.env` di root project:
+
+```env
+REACT_APP_SUPABASE_URL=https://your-project.supabase.co
+REACT_APP_SUPABASE_ANON_KEY=your-anon-key
+```
+
+### Step 2: Setup Database Schema
+
+Jalankan SQL schema di Supabase SQL Editor. Pilih salah satu contoh schema:
+
+- **Cidika Travel** (travel agency): `examples/cidika-travel-example/supabase-schema.sql`
+- **Toko Sepatu** (online shop): `examples/toko-sepatu-example/supabase-schema.sql`
+- **Dummy UMKM** (generic business): `examples/dummy-umkm-example/supabase-schema.sql`
+
+### Step 3: Implementasi Dashboard
+
+Gunakan salah satu preset config yang tersedia:
+
+#### Contoh: Dashboard Toko Sepatu
 
 ```jsx
 import React, { useMemo } from "react";
-import { useTranslation } from "react-i18next";
 import { supabase } from "./lib/supabaseClient";
 import {
   ReusableDashboardView,
-  cidikaWidgetConfig,
-  createCidikaSupabaseSource,
-  adaptCidikaDashboardData,
-  createEmptyDashboardData,
+  tokoSepatuWidgetConfig,
+  createTokoSepatuSupabaseSource,
+  adaptTokoSepatuData,
+  createEmptyTokoSepatuData,
   createDashboardLabels,
   useReusableDashboard,
 } from "@rozaqi02/reusable-dashboard";
 
-const source = createCidikaSupabaseSource(supabase);
+const source = createTokoSepatuSupabaseSource(supabase);
 
-export default function AdminDashboard() {
-  const { t, i18n } = useTranslation();
-  const languageCode = (i18n.language || "id").slice(0, 2);
-  const dateLocale = languageCode === "id" ? "id-ID" : "en-US";
-  const labels = useMemo(() => createDashboardLabels(t), [t]);
+export default function Dashboard() {
+  const labels = useMemo(() => createDashboardLabels((key) => key), []);
 
   const state = useReusableDashboard({
-    config: cidikaWidgetConfig,
+    config: tokoSepatuWidgetConfig,
     dataSource: source,
-    adapter: adaptCidikaDashboardData,
-    createEmptyState: createEmptyDashboardData,
-    languageCode,
-    dateLocale,
+    adapter: adaptTokoSepatuData,
+    createEmptyState: createEmptyTokoSepatuData,
+    languageCode: "id",
+    dateLocale: "id-ID",
     labels,
   });
 
   return (
     <ReusableDashboardView
-      config={cidikaWidgetConfig}
+      config={tokoSepatuWidgetConfig}
       labels={labels}
       loading={state.loading}
       error={state.error}
@@ -60,84 +110,311 @@ export default function AdminDashboard() {
       onResetFilters={state.resetFilters}
       onRefresh={state.refresh}
       data={state.data}
-      dateLocale={dateLocale}
+      dateLocale="id-ID"
       liveUpdateEnabled={state.liveUpdateEnabled}
     />
   );
 }
 ```
 
-## Export API
+### Step 4: Jalankan Aplikasi
 
-### Config
-- `cidikaWidgetConfig`
-- `dummyUmkmWidgetConfig`
-- `tokoSepatuWidgetConfig`
+```bash
+npm start
+```
 
-### Data Adapter
-- `adaptCidikaDashboardData` — Adapter Cidika Travel
-- `createEmptyDashboardData` — Empty state Cidika Travel
-- `adaptDummyUmkmData` — Adapter Dummy UMKM
-- `createEmptyDummyUmkmData` — Empty state Dummy UMKM
-- `adaptTokoSepatuData` — Adapter Toko Sepatu
-- `createEmptyTokoSepatuData` — Empty state Toko Sepatu
+Dashboard siap digunakan! 🎉
 
-### Data Source
-- `createCidikaSupabaseSource`
-- `createTokoSepatuSupabaseSource`
+---
+
+## 📚 Available Presets
+
+Library ini menyediakan **3 preset config** siap pakai untuk berbagai domain bisnis:
+
+### 1. Cidika Travel (Travel Agency)
+```javascript
+import {
+  cidikaWidgetConfig,
+  createCidikaSupabaseSource,
+  adaptCidikaDashboardData,
+  createEmptyDashboardData,
+} from "@rozaqi02/reusable-dashboard";
+```
+
+**Fitur:**
+- Statistik booking & revenue
+- Grafik trend booking per bulan
+- Tabel daftar booking
+- Filter berdasarkan status, metode pembayaran, tanggal
+
+### 2. Toko Sepatu (Online Shop)
+```javascript
+import {
+  tokoSepatuWidgetConfig,
+  createTokoSepatuSupabaseSource,
+  adaptTokoSepatuData,
+  createEmptyTokoSepatuData,
+} from "@rozaqi02/reusable-dashboard";
+```
+
+**Fitur:**
+- Statistik penjualan & produk
+- Grafik revenue bulanan
+- Tabel pesanan
+- Manajemen stok produk
+
+### 3. Dummy UMKM (Generic Business)
+```javascript
+import {
+  dummyUmkmWidgetConfig,
+  adaptDummyUmkmData,
+  createEmptyDummyUmkmData,
+} from "@rozaqi02/reusable-dashboard";
+```
+
+**Fitur:**
+- Metrik bisnis umum
+- Statistik transaksi
+- Dashboard generik untuk UMKM
+
+---
+
+## 🎨 Customization
+
+### Custom Config untuk Domain Bisnis Anda
+
+Anda bisa membuat config sendiri dengan meng-extend atau membuat baru:
+
+```javascript
+const myCustomConfig = {
+  id: "my-business",
+  title: "Dashboard Bisnis Saya",
+  stats: [
+    {
+      id: "total-sales",
+      label: "Total Penjualan",
+      icon: "DollarSign",
+      color: "blue",
+      getValue: (data) => data.totalSales || 0,
+      format: "currency",
+    },
+    // ... stat cards lainnya
+  ],
+  charts: [
+    {
+      id: "sales-trend",
+      type: "area",
+      title: "Trend Penjualan",
+      dataKey: "salesData",
+      xKey: "date",
+      yKey: "amount",
+    },
+    // ... charts lainnya
+  ],
+  tables: [
+    {
+      id: "orders-table",
+      title: "Daftar Pesanan",
+      dataKey: "orders",
+      columns: [
+        { key: "id", label: "ID", sortable: true },
+        { key: "customer", label: "Pelanggan", sortable: true },
+        { key: "total", label: "Total", format: "currency" },
+        // ... columns lainnya
+      ],
+    },
+  ],
+};
+```
+
+### Custom Data Source
+
+Buat data source untuk database Anda:
+
+```javascript
+export function createMySupabaseSource(supabase) {
+  return {
+    async fetchData(filters) {
+      const { startDate, endDate } = filters;
+      
+      // Query database Anda
+      const { data: orders } = await supabase
+        .from('orders')
+        .select('*')
+        .gte('created_at', startDate)
+        .lte('created_at', endDate);
+      
+      return { orders };
+    },
+    
+    subscribeToChanges(tableName, callback) {
+      return supabase
+        .channel(`public:${tableName}`)
+        .on('postgres_changes', 
+          { event: '*', schema: 'public', table: tableName },
+          callback
+        )
+        .subscribe();
+    },
+  };
+}
+```
+
+### Custom Adapter
+
+Transform data sesuai kebutuhan dashboard:
+
+```javascript
+export function adaptMyBusinessData(rawData) {
+  return {
+    totalSales: rawData.orders.reduce((sum, o) => sum + o.total, 0),
+    totalOrders: rawData.orders.length,
+    salesData: transformToChartData(rawData.orders),
+    orders: rawData.orders,
+  };
+}
+```
+
+---
+
+## 📖 API Reference
+
+### Configs
+| Export | Deskripsi |
+|--------|-----------|
+| `cidikaWidgetConfig` | Config untuk dashboard travel agency |
+| `tokoSepatuWidgetConfig` | Config untuk dashboard toko online |
+| `dummyUmkmWidgetConfig` | Config untuk dashboard bisnis generik |
+
+### Data Sources
+| Export | Deskripsi |
+|--------|-----------|
+| `createCidikaSupabaseSource(supabase)` | Data source Cidika Travel |
+| `createTokoSepatuSupabaseSource(supabase)` | Data source Toko Sepatu |
+
+### Data Adapters
+| Export | Deskripsi |
+|--------|-----------|
+| `adaptCidikaDashboardData(rawData)` | Adapter Cidika Travel |
+| `createEmptyDashboardData()` | Empty state Cidika Travel |
+| `adaptTokoSepatuData(rawData)` | Adapter Toko Sepatu |
+| `createEmptyTokoSepatuData()` | Empty state Toko Sepatu |
+| `adaptDummyUmkmData(rawData)` | Adapter Dummy UMKM |
+| `createEmptyDummyUmkmData()` | Empty state Dummy UMKM |
 
 ### Hooks
-- `useReusableDashboard` — Hook utama orkestrasi dashboard
-- `useRealtimeUpdate` — Hook Supabase Realtime subscription (live update)
+| Hook | Deskripsi |
+|------|-----------|
+| `useReusableDashboard(options)` | Hook utama untuk orkestrasi dashboard |
+| `useRealtimeUpdate(options)` | Hook untuk Supabase Realtime subscription |
 
-### Presentation — Atoms
-- `Button` — Tombol aksi (primary, secondary, ghost)
-- `Input` — Field masukan teks
-- `Icon` — Komponen ikon (Lucide React)
-- `Typography` — Teks dengan hierarki heading/body
-- `Badge` — Label status berwarna
-- `SkeletonLoader` — Placeholder animasi loading
+**useReusableDashboard Options:**
+```typescript
+{
+  config: WidgetConfig,          // Config dashboard
+  dataSource: DataSource,        // Data source (Supabase)
+  adapter: Function,             // Transform data function
+  createEmptyState: Function,    // Empty state factory
+  languageCode: string,          // 'id' | 'en'
+  dateLocale: string,            // 'id-ID' | 'en-US'
+  labels: Object                 // Label teks UI
+}
+```
 
-### Presentation — Molecules
-- `StatCard` — Kartu ringkasan metrik
-- `SearchBar` — Input pencarian
-- `DateRangeFilter` — Filter rentang tanggal
-- `ChartHeader` — Header grafik
+### Components
 
-### Presentation — Organisms
-- `DataTable` — Tabel interaktif (search, sort, pagination)
-- `ChartCard` — Kartu grafik (area, pie, bar)
-- `FilterPanel` — Panel filter dashboard
-- `SidebarNavigation` — Navigasi sidebar dengan active state indicator
-- `TopbarHeader` — Header atas dengan judul dan aksi global
+#### Atoms
+- `Button` - Tombol aksi dengan variant (primary, secondary, ghost)
+- `Input` - Input field teks
+- `Icon` - Komponen ikon (menggunakan Lucide React)
+- `Typography` - Komponen teks dengan hierarki (h1-h6, body, caption)
+- `Badge` - Label status berwarna
+- `SkeletonLoader` - Placeholder animasi loading
 
-### Presentation — Templates
-- `DashboardLayout` — Layout dashboard utama (slot: header, sidebar, children)
+#### Molecules
+- `StatCard` - Card untuk menampilkan metrik/statistik
+- `SearchBar` - Input pencarian dengan ikon
+- `DateRangeFilter` - Filter rentang tanggal
+- `ChartHeader` - Header untuk grafik dengan title dan legend
 
-### Presentation — Page
-- `ReusableDashboardView` — Halaman dashboard lengkap
+#### Organisms
+- `DataTable` - Tabel interaktif (search, sort, pagination)
+- `ChartCard` - Card grafik dengan berbagai tipe (area, pie, bar)
+- `FilterPanel` - Panel filter dashboard
+- `SidebarNavigation` - Sidebar navigasi dengan active state
+- `TopbarHeader` - Header atas dengan judul dan aksi
 
-### Utils
-- `createDashboardLabels`
-- `createDefaultFilters`
-- `resolveDateRange`
-- `formatYYYYMMDD`
-- `formatIDR`
-- `formatDate`
-- `shortId`
+#### Templates
+- `DashboardLayout` - Layout dashboard utama dengan slot sidebar dan content
 
-## Build
+#### Pages
+- `ReusableDashboardView` - Halaman dashboard lengkap siap pakai
+
+### Utility Functions
+| Function | Deskripsi |
+|----------|-----------|
+| `createDashboardLabels(t)` | Factory untuk membuat objek label UI |
+| `createDefaultFilters()` | Factory untuk membuat filter default |
+| `resolveDateRange(range)` | Resolve predefined range ke startDate/endDate |
+| `formatYYYYMMDD(date)` | Format tanggal ke YYYY-MM-DD |
+| `formatIDR(amount)` | Format angka ke mata uang Rupiah |
+| `formatDate(date, locale)` | Format tanggal dengan locale |
+| `shortId(id)` | Potong UUID jadi 8 karakter pertama |
+
+---
+
+## 🛠️ Development
+
+Jika ingin kontribusi atau develop library ini:
 
 ```bash
+# Clone repository
+git clone <repo-url>
+cd reusable-dashboard-umkm
+
+# Install dependencies
+npm install
+
+# Build library
 npm run build
-```
 
-## Test
-
-```bash
+# Run tests
 npm test
+
+# Test locally via npm link
+npm link
+cd /path/to/your-project
+npm link @rozaqi02/reusable-dashboard
 ```
 
-## License
+---
 
-Proprietary. Internal/commercial use by permitted buyers only.
+## 📄 Examples
+
+Lihat folder `examples/` untuk implementasi lengkap:
+
+- `examples/cidika-travel-example/` - Contoh dashboard travel agency
+- `examples/toko-sepatu-example/` - Contoh dashboard toko online
+- `examples/dummy-umkm-example/` - Contoh dashboard bisnis generik
+
+Setiap folder berisi:
+- Schema SQL untuk Supabase
+- Seed data untuk testing
+- Komponen dashboard lengkap
+
+---
+
+## 🔒 License
+
+Proprietary. Untuk penggunaan internal atau komersial oleh pembeli yang berwenang.
+
+---
+
+## 📞 Support
+
+Jika ada pertanyaan atau butuh bantuan:
+- Email: abrorrozaqi@gmail.com
+
+---
+
+**Made with ❤️ for UMKM Indonesia**
