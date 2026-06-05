@@ -32,7 +32,30 @@ npm install react react-dom recharts @supabase/supabase-js lucide-react prop-typ
 ```
 
 > **Tailwind CSS wajib** karena komponen menggunakan utility classes Tailwind untuk styling.
-> Pastikan Tailwind sudah dikonfigurasi di project kamu (lihat [panduan Tailwind](https://tailwindcss.com/docs/installation)).
+> Pastikan Tailwind sudah dikonfigurasi di project kamu.
+
+## ⚙️ Konfigurasi Tailwind (wajib)
+
+Modul menggunakan Tailwind utility classes di dalam komponen. Karena Tailwind hanya generate CSS dari file yang di-scan (bukan dari `node_modules`), kamu perlu menambahkan **safelist** di `tailwind.config.js` project kamu:
+
+```js
+// tailwind.config.js
+module.exports = {
+  content: [
+    "./src/**/*.{js,jsx,ts,tsx}",
+  ],
+  safelist: [
+    "border-l-4",
+    {
+      pattern: /^(bg|text|border)-(blue|green|violet|orange|sky|rose|emerald|yellow|red|amber)-(50|100|400|500|600|800)$/,
+      variants: ["dark", "hover"],
+    },
+  ],
+  // ... konfigurasi lainnya
+}
+```
+
+Tanpa safelist ini, warna aksen pada komponen StatCard tidak akan muncul.
 
 ---
 

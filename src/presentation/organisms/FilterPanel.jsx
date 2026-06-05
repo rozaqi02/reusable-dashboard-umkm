@@ -1,146 +1,79 @@
 import React from "react";
 import PropTypes from "prop-types";
 import Button from "../atoms/Button.jsx";
-import Input from "../atoms/Input.jsx";
-import Typography from "../atoms/Typography.jsx";
 import DateRangeFilter from "../molecules/DateRangeFilter.jsx";
 
-/**
- * FilterPanel — Organism panel filter yang menggabungkan DateRangeFilter
- * dan komponen filter lainnya (status, audience, sorting).
- *
- * @param {object} props
- * @param {object} props.filters - State filter saat ini.
- * @param {object} props.labels - Objek label i18n.
- * @param {Function} props.onFilterChange - Callback saat filter berubah (field, value).
- * @param {Function} props.onResetFilters - Callback saat filter di-reset.
- * @param {string} [props.className=""] - ClassName tambahan.
- */
-
-const STATUS_OPTIONS = ["confirmed", "pending", "all"];
+const STATUS_OPTIONS  = ["confirmed", "pending", "all"];
 const AUDIENCE_OPTIONS = ["", "domestic", "foreign"];
-const DAY_PRESETS = [7, 30, 90, 0];
+const DAY_PRESETS     = [7, 30, 90, 0];
 const SORT_BY_OPTIONS = ["bookings", "revenue"];
 const SORT_DIR_OPTIONS = ["desc", "asc"];
 
-export default function FilterPanel({
-  filters,
-  labels,
-  onFilterChange,
-  onResetFilters,
-  className = "",
-}) {
+export default function FilterPanel({ filters, labels, onFilterChange, onResetFilters, className = "" }) {
   return (
-    <div className={`flex flex-col gap-2 ${className}`}>
-      {/* Row 1: Status, Pending overlay, Audience, Day preset */}
-      <div className="grid grid-cols-1 lg:grid-cols-6 gap-2">
-        {/* Status Scope */}
-        <select
-          className="px-3 py-2 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"
-          value={filters.statusScope}
-          onChange={(event) => onFilterChange("statusScope", event.target.value)}
-        >
-          {STATUS_OPTIONS.map((status) => (
-            <option key={status} value={status}>
-              {status === "confirmed"
-                ? labels.confirmedOnly
-                : status === "pending"
-                  ? labels.pendingOnly
-                  : labels.allStatus}
+    <div className={["rdb-filter-panel", className].filter(Boolean).join(" ")}>
+      {/* Row 1 */}
+      <div className="rdb-filter-row">
+        <select className="rdb-select" value={filters.statusScope}
+          onChange={e => onFilterChange("statusScope", e.target.value)}>
+          {STATUS_OPTIONS.map(s => (
+            <option key={s} value={s}>
+              {s === "confirmed" ? labels.confirmedOnly : s === "pending" ? labels.pendingOnly : labels.allStatus}
             </option>
           ))}
         </select>
 
-        {/* Pending Overlay */}
-        <label className="inline-flex items-center gap-2 px-3 py-2 rounded-2xl border border-slate-300 dark:border-slate-600">
-          <Input
-            type="checkbox"
-            checked={filters.includePendingOverlay}
-            onChange={(event) =>
-              onFilterChange("includePendingOverlay", event.target.checked)
-            }
-          />
-          <Typography variant="body">{labels.showPendingOverlay}</Typography>
+        <label className="rdb-filter-overlay-label">
+          <input type="checkbox" checked={filters.includePendingOverlay}
+            onChange={e => onFilterChange("includePendingOverlay", e.target.checked)} />
+          <span className="rdb-body">{labels.showPendingOverlay}</span>
         </label>
 
-        {/* Audience */}
-        <select
-          className="px-3 py-2 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"
-          value={filters.audience}
-          onChange={(event) => onFilterChange("audience", event.target.value)}
-        >
-          {AUDIENCE_OPTIONS.map((audience) => (
-            <option key={audience || "all"} value={audience}>
-              {audience === "domestic"
-                ? labels.audienceDomestic
-                : audience === "foreign"
-                  ? labels.audienceForeign
-                  : labels.allAudience}
+        <select className="rdb-select" value={filters.audience}
+          onChange={e => onFilterChange("audience", e.target.value)}>
+          {AUDIENCE_OPTIONS.map(a => (
+            <option key={a || "all"} value={a}>
+              {a === "domestic" ? labels.audienceDomestic : a === "foreign" ? labels.audienceForeign : labels.allAudience}
             </option>
           ))}
         </select>
 
-        {/* Day Preset */}
-        <select
-          className="px-3 py-2 rounded-2xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"
-          value={String(filters.daysPreset)}
-          onChange={(event) =>
-            onFilterChange("daysPreset", Number(event.target.value))
-          }
-        >
-          {DAY_PRESETS.map((days) => (
-            <option key={String(days)} value={String(days)}>
-              {days === 0 ? labels.customDate : labels.dayLabel(days)}
+        <select className="rdb-select" value={String(filters.daysPreset)}
+          onChange={e => onFilterChange("daysPreset", Number(e.target.value))}>
+          {DAY_PRESETS.map(d => (
+            <option key={String(d)} value={String(d)}>
+              {d === 0 ? labels.customDate : labels.dayLabel(d)}
             </option>
           ))}
         </select>
 
-        {/* Date Range Filter */}
         <DateRangeFilter
           dateFrom={filters.dateFrom || ""}
           dateTo={filters.dateTo || ""}
           onRangeChange={({ dateFrom, dateTo }) => {
             if (dateFrom !== filters.dateFrom) onFilterChange("dateFrom", dateFrom);
-            if (dateTo !== filters.dateTo) onFilterChange("dateTo", dateTo);
+            if (dateTo !== filters.dateTo)     onFilterChange("dateTo", dateTo);
           }}
           disabled={filters.daysPreset !== 0}
-          className="lg:col-span-2"
+          className="rdb-filter-date"
         />
       </div>
 
-      {/* Row 2: Reset + Sort controls */}
-      <div className="flex items-center justify-between">
-        <Button variant="secondary" size="sm" onClick={onResetFilters}>
-          {labels.reset}
-        </Button>
-        <div className="flex items-center gap-2">
-          <Typography variant="caption">{labels.topSort}:</Typography>
-          <select
-            className="px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"
-            value={filters.sortPkgBy}
-            onChange={(event) =>
-              onFilterChange("sortPkgBy", event.target.value)
-            }
-          >
-            {SORT_BY_OPTIONS.map((sortBy) => (
-              <option key={sortBy} value={sortBy}>
-                {sortBy === "bookings"
-                  ? labels.sortBookings
-                  : labels.sortRevenue}
-              </option>
+      {/* Row 2 */}
+      <div className="rdb-filter-actions">
+        <Button variant="secondary" size="sm" onClick={onResetFilters}>{labels.reset}</Button>
+        <div className="rdb-filter-sort">
+          <span className="rdb-caption">{labels.topSort}:</span>
+          <select className="rdb-select" style={{ width: "auto" }} value={filters.sortPkgBy}
+            onChange={e => onFilterChange("sortPkgBy", e.target.value)}>
+            {SORT_BY_OPTIONS.map(s => (
+              <option key={s} value={s}>{s === "bookings" ? labels.sortBookings : labels.sortRevenue}</option>
             ))}
           </select>
-          <select
-            className="px-2 py-1.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-sm"
-            value={filters.sortPkgDir}
-            onChange={(event) =>
-              onFilterChange("sortPkgDir", event.target.value)
-            }
-          >
-            {SORT_DIR_OPTIONS.map((direction) => (
-              <option key={direction} value={direction}>
-                {direction === "desc" ? labels.sortDesc : labels.sortAsc}
-              </option>
+          <select className="rdb-select" style={{ width: "auto" }} value={filters.sortPkgDir}
+            onChange={e => onFilterChange("sortPkgDir", e.target.value)}>
+            {SORT_DIR_OPTIONS.map(d => (
+              <option key={d} value={d}>{d === "desc" ? labels.sortDesc : labels.sortAsc}</option>
             ))}
           </select>
         </div>
@@ -150,23 +83,9 @@ export default function FilterPanel({
 }
 
 FilterPanel.propTypes = {
-  /** State filter saat ini. */
-  filters: PropTypes.shape({
-    statusScope: PropTypes.string,
-    includePendingOverlay: PropTypes.bool,
-    audience: PropTypes.string,
-    daysPreset: PropTypes.number,
-    dateFrom: PropTypes.string,
-    dateTo: PropTypes.string,
-    sortPkgBy: PropTypes.string,
-    sortPkgDir: PropTypes.string,
-  }).isRequired,
-  /** Objek label i18n. */
+  filters: PropTypes.object.isRequired,
   labels: PropTypes.object.isRequired,
-  /** Callback saat filter berubah (field, value). */
   onFilterChange: PropTypes.func.isRequired,
-  /** Callback saat filter di-reset. */
   onResetFilters: PropTypes.func.isRequired,
-  /** ClassName tambahan. */
   className: PropTypes.string,
 };

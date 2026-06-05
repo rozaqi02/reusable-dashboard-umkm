@@ -1,0 +1,494 @@
+/**
+ * dashboard.css — Stylesheet mandiri untuk @rozaqi02/reusable-dashboard
+ *
+ * TIDAK bergantung pada Tailwind CSS di project konsumen.
+ * Consumer hanya perlu memastikan file ini di-import (otomatis via index.js).
+ *
+ * Design tokens menggunakan CSS custom properties agar mudah di-override
+ * oleh project konsumen jika diperlukan.
+ */
+
+/* ─── Reset minimal ──────────────────────────────────────────────────── */
+.rdb-root *, .rdb-root *::before, .rdb-root *::after {
+  box-sizing: border-box;
+}
+
+/* ─── Design Tokens ──────────────────────────────────────────────────── */
+:root {
+  /* Warna dasar */
+  --rdb-bg:            #ffffff;
+  --rdb-bg-subtle:     #f8fafc;
+  --rdb-bg-card:       #ffffff;
+  --rdb-border:        #e2e8f0;
+  --rdb-border-subtle: rgba(226,232,240,0.6);
+
+  /* Teks */
+  --rdb-text:          #0f172a;
+  --rdb-text-muted:    #64748b;
+  --rdb-text-subtle:   #94a3b8;
+
+  /* Aksen utama (biru) */
+  --rdb-blue-50:       #eff6ff;
+  --rdb-blue-400:      #60a5fa;
+  --rdb-blue-500:      #3b82f6;
+  --rdb-blue-600:      #2563eb;
+
+  /* Aksen hijau */
+  --rdb-green-50:      #f0fdf4;
+  --rdb-green-400:     #4ade80;
+  --rdb-green-600:     #16a34a;
+  --rdb-green-100:     #dcfce7;
+  --rdb-green-800:     #166534;
+
+  /* Aksen violet */
+  --rdb-violet-50:     #f5f3ff;
+  --rdb-violet-400:    #a78bfa;
+  --rdb-violet-600:    #7c3aed;
+
+  /* Aksen orange */
+  --rdb-orange-50:     #fff7ed;
+  --rdb-orange-400:    #fb923c;
+  --rdb-orange-600:    #ea580c;
+
+  /* Aksen sky */
+  --rdb-sky-50:        #f0f9ff;
+  --rdb-sky-400:       #38bdf8;
+  --rdb-sky-600:       #0284c7;
+
+  /* Aksen rose */
+  --rdb-rose-50:       #fff1f2;
+  --rdb-rose-400:      #fb7185;
+  --rdb-rose-600:      #e11d48;
+
+  /* Status */
+  --rdb-confirmed-bg:  #dcfce7;
+  --rdb-confirmed-text:#166534;
+  --rdb-pending-bg:    #fef9c3;
+  --rdb-pending-text:  #854d0e;
+  --rdb-cancelled-bg:  #fee2e2;
+  --rdb-cancelled-text:#991b1b;
+  --rdb-success-bg:    #d1fae5;
+  --rdb-success-text:  #065f46;
+  --rdb-info-bg:       #dbeafe;
+  --rdb-info-text:     #1e40af;
+  --rdb-default-bg:    #f1f5f9;
+  --rdb-default-text:  #1e293b;
+
+  /* Tipografi */
+  --rdb-font:          system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --rdb-radius:        16px;
+  --rdb-radius-sm:     8px;
+  --rdb-radius-xs:     6px;
+  --rdb-shadow:        0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+  --rdb-shadow-md:     0 4px 12px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+}
+
+/* Dark mode tokens */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rdb-bg:            #0f172a;
+    --rdb-bg-subtle:     #1e293b;
+    --rdb-bg-card:       #1e293b;
+    --rdb-border:        #334155;
+    --rdb-border-subtle: rgba(51,65,85,0.6);
+    --rdb-text:          #f1f5f9;
+    --rdb-text-muted:    #94a3b8;
+    --rdb-text-subtle:   #64748b;
+    --rdb-blue-50:       rgba(37,99,235,0.2);
+    --rdb-green-50:      rgba(22,163,74,0.2);
+    --rdb-green-100:     rgba(22,163,74,0.25);
+    --rdb-green-800:     #86efac;
+    --rdb-violet-50:     rgba(124,58,237,0.2);
+    --rdb-orange-50:     rgba(234,88,12,0.2);
+    --rdb-sky-50:        rgba(2,132,199,0.2);
+    --rdb-rose-50:       rgba(225,29,72,0.2);
+    --rdb-confirmed-bg:  rgba(22,163,74,0.2);
+    --rdb-confirmed-text:#86efac;
+    --rdb-pending-bg:    rgba(161,98,7,0.25);
+    --rdb-pending-text:  #fde047;
+    --rdb-cancelled-bg:  rgba(153,27,27,0.25);
+    --rdb-cancelled-text:#fca5a5;
+    --rdb-success-bg:    rgba(6,95,70,0.3);
+    --rdb-success-text:  #6ee7b7;
+    --rdb-info-bg:       rgba(30,64,175,0.25);
+    --rdb-info-text:     #93c5fd;
+    --rdb-default-bg:    #334155;
+    --rdb-default-text:  #e2e8f0;
+  }
+}
+
+/* Support .dark class juga (untuk toggle manual) */
+.dark {
+  --rdb-bg:            #0f172a;
+  --rdb-bg-subtle:     #1e293b;
+  --rdb-bg-card:       #1e293b;
+  --rdb-border:        #334155;
+  --rdb-border-subtle: rgba(51,65,85,0.6);
+  --rdb-text:          #f1f5f9;
+  --rdb-text-muted:    #94a3b8;
+  --rdb-text-subtle:   #64748b;
+  --rdb-blue-50:       rgba(37,99,235,0.2);
+  --rdb-green-50:      rgba(22,163,74,0.2);
+  --rdb-green-100:     rgba(22,163,74,0.25);
+  --rdb-green-800:     #86efac;
+  --rdb-violet-50:     rgba(124,58,237,0.2);
+  --rdb-orange-50:     rgba(234,88,12,0.2);
+  --rdb-sky-50:        rgba(2,132,199,0.2);
+  --rdb-rose-50:       rgba(225,29,72,0.2);
+  --rdb-confirmed-bg:  rgba(22,163,74,0.2);
+  --rdb-confirmed-text:#86efac;
+  --rdb-pending-bg:    rgba(161,98,7,0.25);
+  --rdb-pending-text:  #fde047;
+  --rdb-cancelled-bg:  rgba(153,27,27,0.25);
+  --rdb-cancelled-text:#fca5a5;
+  --rdb-success-bg:    rgba(6,95,70,0.3);
+  --rdb-success-text:  #6ee7b7;
+  --rdb-info-bg:       rgba(30,64,175,0.25);
+  --rdb-info-text:     #93c5fd;
+  --rdb-default-bg:    #334155;
+  --rdb-default-text:  #e2e8f0;
+}
+
+/* ─── Card ───────────────────────────────────────────────────────────── */
+.rdb-card {
+  background: var(--rdb-bg-card);
+  border: 1px solid var(--rdb-border);
+  border-radius: var(--rdb-radius);
+  box-shadow: var(--rdb-shadow);
+}
+
+/* ─── Badge ──────────────────────────────────────────────────────────── */
+.rdb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+.rdb-badge-confirmed { background: var(--rdb-confirmed-bg); color: var(--rdb-confirmed-text); }
+.rdb-badge-pending   { background: var(--rdb-pending-bg);   color: var(--rdb-pending-text); }
+.rdb-badge-cancelled { background: var(--rdb-cancelled-bg); color: var(--rdb-cancelled-text); }
+.rdb-badge-success   { background: var(--rdb-success-bg);   color: var(--rdb-success-text); }
+.rdb-badge-info      { background: var(--rdb-info-bg);      color: var(--rdb-info-text); }
+.rdb-badge-default   { background: var(--rdb-default-bg);   color: var(--rdb-default-text); }
+
+/* ─── Button ─────────────────────────────────────────────────────────── */
+.rdb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  border-radius: var(--rdb-radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+  font-family: var(--rdb-font);
+  font-size: 0.875rem;
+  gap: 6px;
+  outline: none;
+}
+.rdb-btn:focus-visible { outline: 2px solid var(--rdb-blue-500); outline-offset: 2px; }
+.rdb-btn:disabled      { opacity: 0.5; cursor: not-allowed; }
+
+.rdb-btn-sm { padding: 4px 10px; font-size: 0.75rem; gap: 4px; }
+.rdb-btn-md { padding: 6px 12px; }
+.rdb-btn-lg { padding: 8px 16px; font-size: 1rem; gap: 8px; }
+
+.rdb-btn-primary {
+  background: var(--rdb-blue-500);
+  color: #fff;
+  border-color: var(--rdb-blue-500);
+}
+.rdb-btn-primary:hover:not(:disabled) { background: var(--rdb-blue-600); border-color: var(--rdb-blue-600); }
+
+.rdb-btn-secondary {
+  background: var(--rdb-bg);
+  color: var(--rdb-text);
+  border-color: var(--rdb-border);
+}
+.rdb-btn-secondary:hover:not(:disabled) { background: var(--rdb-bg-subtle); }
+
+.rdb-btn-ghost {
+  background: transparent;
+  color: var(--rdb-text-muted);
+  border-color: transparent;
+}
+.rdb-btn-ghost:hover:not(:disabled) { background: var(--rdb-bg-subtle); color: var(--rdb-text); }
+
+/* ─── Input / Select ─────────────────────────────────────────────────── */
+.rdb-input, .rdb-select {
+  padding: 6px 12px;
+  border-radius: var(--rdb-radius-sm);
+  border: 1px solid var(--rdb-border);
+  background: var(--rdb-bg);
+  color: var(--rdb-text);
+  font-size: 0.875rem;
+  font-family: var(--rdb-font);
+  transition: border-color 0.15s;
+  width: 100%;
+  outline: none;
+}
+.rdb-input:focus, .rdb-select:focus {
+  border-color: var(--rdb-blue-500);
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+}
+.rdb-input:disabled { opacity: 0.5; cursor: not-allowed; }
+.rdb-input::placeholder { color: var(--rdb-text-subtle); }
+.rdb-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--rdb-text-muted);
+  margin-bottom: 4px;
+}
+
+/* ─── StatCard ───────────────────────────────────────────────────────── */
+.rdb-statcard {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  border-left-width: 4px;
+  border-left-style: solid;
+}
+.rdb-statcard-header { display: flex; align-items: center; justify-content: space-between; }
+.rdb-statcard-label-group { display: flex; align-items: center; gap: 8px; color: var(--rdb-text-muted); }
+.rdb-statcard-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--rdb-radius-xs);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.rdb-statcard-label  { font-size: 0.75rem; font-weight: 500; }
+.rdb-statcard-value  { font-size: 1.875rem; font-weight: 700; color: var(--rdb-text); line-height: 1.2; }
+
+/* Per-accent colors */
+.rdb-accent-blue   { border-left-color: var(--rdb-blue-400); }
+.rdb-accent-blue   .rdb-statcard-icon { background: var(--rdb-blue-50); color: var(--rdb-blue-600); }
+.rdb-accent-green  { border-left-color: var(--rdb-green-400); }
+.rdb-accent-green  .rdb-statcard-icon { background: var(--rdb-green-50); color: var(--rdb-green-600); }
+.rdb-accent-violet { border-left-color: var(--rdb-violet-400); }
+.rdb-accent-violet .rdb-statcard-icon { background: var(--rdb-violet-50); color: var(--rdb-violet-600); }
+.rdb-accent-orange { border-left-color: var(--rdb-orange-400); }
+.rdb-accent-orange .rdb-statcard-icon { background: var(--rdb-orange-50); color: var(--rdb-orange-600); }
+.rdb-accent-sky    { border-left-color: var(--rdb-sky-400); }
+.rdb-accent-sky    .rdb-statcard-icon { background: var(--rdb-sky-50); color: var(--rdb-sky-600); }
+.rdb-accent-rose   { border-left-color: var(--rdb-rose-400); }
+.rdb-accent-rose   .rdb-statcard-icon { background: var(--rdb-rose-50); color: var(--rdb-rose-600); }
+
+/* ─── SkeletonLoader ─────────────────────────────────────────────────── */
+.rdb-skeleton {
+  border-radius: var(--rdb-radius-sm);
+  background: linear-gradient(90deg, var(--rdb-border) 25%, var(--rdb-bg-subtle) 50%, var(--rdb-border) 75%);
+  background-size: 200% 100%;
+  animation: rdb-shimmer 1.5s infinite;
+}
+@keyframes rdb-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ─── Typography ─────────────────────────────────────────────────────── */
+.rdb-h1 { font-size: 1.5rem; font-weight: 700; color: var(--rdb-text); line-height: 1.3; }
+.rdb-h2 { font-size: 1.25rem; font-weight: 700; color: var(--rdb-text); line-height: 1.3; }
+.rdb-h3 { font-size: 1.125rem; font-weight: 600; color: var(--rdb-text); line-height: 1.4; }
+.rdb-subheading { font-size: 0.75rem; font-weight: 500; color: var(--rdb-text-muted); }
+.rdb-body    { font-size: 0.875rem; color: var(--rdb-text); }
+.rdb-caption { font-size: 0.75rem; color: var(--rdb-text-muted); }
+.rdb-metric  { font-size: 1.875rem; font-weight: 700; color: var(--rdb-text); }
+
+@media (min-width: 640px) {
+  .rdb-h1 { font-size: 1.875rem; }
+  .rdb-h2 { font-size: 1.5rem; }
+}
+
+/* ─── DataTable ──────────────────────────────────────────────────────── */
+.rdb-table-wrapper { overflow-x: auto; }
+.rdb-table { width: 100%; font-size: 0.875rem; border-collapse: collapse; }
+.rdb-table th {
+  padding: 12px;
+  text-align: left;
+  background: var(--rdb-bg-subtle);
+  color: var(--rdb-text-muted);
+  font-weight: 500;
+  font-size: 0.75rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s;
+}
+.rdb-table th:hover { background: var(--rdb-border); }
+.rdb-table td { padding: 12px; border-bottom: 1px solid var(--rdb-border); color: var(--rdb-text); }
+.rdb-table tr:last-child td { border-bottom: none; }
+.rdb-table tr:hover td { background: var(--rdb-bg-subtle); }
+.rdb-table-empty { padding: 24px; text-align: center; color: var(--rdb-text-muted); }
+
+.rdb-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+}
+.rdb-pagination-info { font-size: 0.75rem; color: var(--rdb-text-muted); }
+.rdb-pagination-controls { display: flex; align-items: center; gap: 4px; }
+.rdb-pagination-page { font-size: 0.75rem; color: var(--rdb-text-muted); min-width: 60px; text-align: center; }
+.rdb-page-btn {
+  padding: 6px;
+  border-radius: var(--rdb-radius-xs);
+  border: none;
+  background: transparent;
+  color: var(--rdb-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rdb-page-btn:hover:not(:disabled) { background: var(--rdb-bg-subtle); }
+.rdb-page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ─── SearchBar ──────────────────────────────────────────────────────── */
+.rdb-searchbar { position: relative; max-width: 384px; }
+.rdb-searchbar-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--rdb-text-subtle);
+  pointer-events: none;
+}
+.rdb-searchbar-input { padding-left: 36px; }
+
+/* ─── FilterPanel ────────────────────────────────────────────────────── */
+.rdb-filter-panel { display: flex; flex-direction: column; gap: 8px; }
+.rdb-filter-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 1024px) {
+  .rdb-filter-row { grid-template-columns: repeat(6, 1fr); }
+  .rdb-filter-date { grid-column: span 2; }
+}
+.rdb-filter-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rdb-filter-sort { display: flex; align-items: center; gap: 8px; }
+.rdb-filter-overlay-label { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: var(--rdb-radius-sm); border: 1px solid var(--rdb-border); cursor: pointer; font-size: 0.875rem; color: var(--rdb-text); }
+
+/* ─── ChartCard ──────────────────────────────────────────────────────── */
+.rdb-chart-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--rdb-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* ─── Dashboard View (page layout) ──────────────────────────────────── */
+.rdb-view { font-family: var(--rdb-font); color: var(--rdb-text); }
+.rdb-view-container { max-width: 1280px; margin: 0 auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 16px; }
+.rdb-header-panel {
+  border-radius: var(--rdb-radius);
+  border: 1px solid var(--rdb-border-subtle);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--rdb-bg-card);
+  box-shadow: var(--rdb-shadow);
+}
+.rdb-header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.rdb-header-title-group { display: flex; align-items: center; gap: 12px; }
+.rdb-error-banner {
+  border-radius: var(--rdb-radius-sm);
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  padding: 8px 12px;
+  font-size: 0.875rem;
+  color: #991b1b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rdb-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 640px)  { .rdb-stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .rdb-stats-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.rdb-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+@media (min-width: 1024px) { .rdb-charts-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ─── SidebarNavigation ──────────────────────────────────────────────── */
+.rdb-sidebar { display: flex; flex-direction: column; width: 240px; min-height: 100vh; background: var(--rdb-bg-card); border-right: 1px solid var(--rdb-border); }
+.rdb-sidebar-logo { padding: 16px; border-bottom: 1px solid var(--rdb-border); }
+.rdb-sidebar-nav { flex: 1; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+.rdb-nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--rdb-radius-sm);
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--rdb-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  font-family: var(--rdb-font);
+  text-align: left;
+  transition: background-color 0.15s, color 0.15s;
+}
+.rdb-nav-item:hover { background: var(--rdb-bg-subtle); color: var(--rdb-text); }
+.rdb-nav-item-active { background: var(--rdb-blue-50); color: var(--rdb-blue-600); }
+.rdb-nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--rdb-blue-500); margin-left: auto; }
+
+/* ─── TopbarHeader ───────────────────────────────────────────────────── */
+.rdb-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 16px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rdb-border);
+}
+.dark .rdb-topbar { background: rgba(15,23,42,0.85); }
+.rdb-topbar-left  { display: flex; align-items: center; gap: 12px; }
+.rdb-topbar-right { display: flex; align-items: center; gap: 8px; }
+
+/* ─── DashboardLayout ────────────────────────────────────────────────── */
+.rdb-layout { min-height: 100vh; background: var(--rdb-bg-subtle); font-family: var(--rdb-font); }
+.rdb-layout-body { display: flex; }
+.rdb-layout-main { flex: 1; max-width: 1280px; margin: 0 auto; padding: 12px 16px; }
+
+/* ─── DateRangeFilter ────────────────────────────────────────────────── */
+.rdb-daterange { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rdb-daterange-label { font-size: 0.625rem; font-weight: 500; color: var(--rdb-text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.rdb-daterange-group { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 120px; }
+
+/* ─── ChartHeader ────────────────────────────────────────────────────── */
+.rdb-chart-title-wrap { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rdb-chart-title { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--rdb-text); }

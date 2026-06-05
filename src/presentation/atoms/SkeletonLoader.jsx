@@ -1,17 +1,11 @@
 import React from "react";
 import PropTypes from "prop-types";
 
-/**
- * SkeletonLoader — Atom placeholder animasi saat data sedang dimuat.
- * Menampilkan efek pulse untuk memberikan umpan balik visual kepada pengguna.
- *
- * @param {object} props
- * @param {string} [props.className=""] - ClassName tambahan untuk mengatur ukuran skeleton.
- */
-export default function SkeletonLoader({ className = "" }) {
+export default function SkeletonLoader({ className = "", style = {} }) {
   return (
     <div
-      className={`animate-pulse bg-slate-200 dark:bg-slate-700 rounded-xl ${className}`}
+      className={["rdb-skeleton", className].filter(Boolean).join(" ")}
+      style={{ minHeight: 20, ...style }}
       role="status"
       aria-label="Loading..."
     />
@@ -19,6 +13,6 @@ export default function SkeletonLoader({ className = "" }) {
 }
 
 SkeletonLoader.propTypes = {
-  /** ClassName tambahan untuk mengatur ukuran skeleton (misal: "h-28", "h-64"). */
   className: PropTypes.string,
+  style: PropTypes.object,
 };
