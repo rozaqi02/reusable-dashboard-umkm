@@ -16,21 +16,40 @@ import { formatIDR } from "../../utils/formatters.js";
  * @param {"up"|"down"|null} [props.trend=null] - Arah tren opsional.
  * @param {string} [props.className=""] - ClassName tambahan.
  */
+/**
+ * StatCard — Molecule kartu ringkasan metrik bisnis.
+ * Kombinasi Typography, Icon, indikator trend, dan warna aksen per kartu.
+ */
 export default function StatCard({
   label,
   value,
   icon = "TrendingUp",
   format = "number",
   trend = null,
+  accentColor = "blue",
   className = "",
 }) {
   const formattedValue = renderValue(format, value);
 
+  // Palet warna aksen per kartu — berbeda tiap stat card
+  const ACCENT = {
+    blue:   { bg: "bg-blue-50 dark:bg-blue-900/20",   icon: "text-blue-600 dark:text-blue-400",   bar: "bg-blue-500",   border: "border-l-4 border-blue-400" },
+    green:  { bg: "bg-emerald-50 dark:bg-emerald-900/20", icon: "text-emerald-600 dark:text-emerald-400", bar: "bg-emerald-500", border: "border-l-4 border-emerald-400" },
+    violet: { bg: "bg-violet-50 dark:bg-violet-900/20", icon: "text-violet-600 dark:text-violet-400", bar: "bg-violet-500", border: "border-l-4 border-violet-400" },
+    orange: { bg: "bg-orange-50 dark:bg-orange-900/20", icon: "text-orange-600 dark:text-orange-400", bar: "bg-orange-500", border: "border-l-4 border-orange-400" },
+    sky:    { bg: "bg-sky-50 dark:bg-sky-900/20",     icon: "text-sky-600 dark:text-sky-400",     bar: "bg-sky-500",     border: "border-l-4 border-sky-400" },
+    rose:   { bg: "bg-rose-50 dark:bg-rose-900/20",   icon: "text-rose-600 dark:text-rose-400",   bar: "bg-rose-500",   border: "border-l-4 border-rose-400" },
+  };
+  const accent = ACCENT[accentColor] || ACCENT.blue;
+
   return (
-    <div className={`card p-4 flex flex-col justify-between gap-2 ${className}`}>
+    <div className={`card p-4 flex flex-col justify-between gap-3 ${accent.border} ${className}`}>
+      {/* Label + Icon */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
-          <Icon name={icon} size={20} />
+          <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${accent.bg} ${accent.icon} shrink-0`}>
+            <Icon name={icon} size={16} />
+          </div>
           <Typography variant="subheading">{label}</Typography>
         </div>
         {trend ? (
@@ -41,6 +60,7 @@ export default function StatCard({
           />
         ) : null}
       </div>
+      {/* Nilai */}
       <Typography variant="metric">{formattedValue}</Typography>
     </div>
   );
@@ -59,16 +79,12 @@ function renderValue(format, value) {
 }
 
 StatCard.propTypes = {
-  /** Label deskriptif metrik. */
   label: PropTypes.string.isRequired,
-  /** Nilai metrik. */
   value: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  /** Nama ikon dari registry Lucide React. */
   icon: PropTypes.string,
-  /** Format tampilan nilai. */
   format: PropTypes.oneOf(["number", "currency", "percent"]),
-  /** Arah tren opsional. */
   trend: PropTypes.oneOf(["up", "down", null]),
-  /** ClassName tambahan. */
+  /** Warna aksen: blue | green | violet | orange | sky | rose */
+  accentColor: PropTypes.string,
   className: PropTypes.string,
 };

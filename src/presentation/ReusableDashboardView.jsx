@@ -103,6 +103,7 @@ export function ReusableDashboardView({
                 value={data.stats[widget.valueKey]}
                 icon={widget.icon}
                 format={widget.format}
+                accentColor={widget.accentColor}
               />
             ))}
       </div>

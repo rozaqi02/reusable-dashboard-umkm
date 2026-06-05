@@ -16,6 +16,7 @@ export const cidikaWidgetConfig = {
         icon: "TrendingUp",
         valueKey: "bookingsConfirm",
         format: "number",
+        accentColor: "blue",
       },
       {
         id: "revenueConfirm",
@@ -23,6 +24,7 @@ export const cidikaWidgetConfig = {
         icon: "DollarSign",
         valueKey: "revenueConfirm",
         format: "currency",
+        accentColor: "green",
       },
       {
         id: "avgRevenue",
@@ -30,6 +32,7 @@ export const cidikaWidgetConfig = {
         icon: "Users",
         valueKey: "avgRevenue",
         format: "currency",
+        accentColor: "violet",
       },
       {
         id: "conversionRate",
@@ -37,6 +40,7 @@ export const cidikaWidgetConfig = {
         icon: "PieChart",
         valueKey: "conversionRate",
         format: "percent",
+        accentColor: "orange",
       },
     ],
     charts: [

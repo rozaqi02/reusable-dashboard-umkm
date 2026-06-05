@@ -29,6 +29,7 @@ export const tokoSepatuWidgetConfig = {
         icon: "TrendingUp",
         valueKey: "bookingsConfirm",
         format: "number",
+        accentColor: "sky",
       },
       {
         id: "totalRevenue",
@@ -36,6 +37,7 @@ export const tokoSepatuWidgetConfig = {
         icon: "DollarSign",
         valueKey: "revenueConfirm",
         format: "currency",
+        accentColor: "green",
       },
       {
         id: "avgOrderValue",
@@ -43,6 +45,7 @@ export const tokoSepatuWidgetConfig = {
         icon: "BarChart3",
         valueKey: "avgRevenue",
         format: "currency",
+        accentColor: "violet",
       },
       {
         id: "totalProducts",
@@ -50,6 +53,7 @@ export const tokoSepatuWidgetConfig = {
         icon: "PieChart",
         valueKey: "packages",
         format: "number",
+        accentColor: "orange",
       },
     ],
     charts: [
