@@ -30,7 +30,7 @@ Buka `D:\Projek\cidika-travel\src\index.css`, tambahkan baris ini
 **tepat setelah baris `@tailwind utilities;`**:
 
 ```css
-@import "~@rozaqi02/reusable-dashboard/dist/index.css";
+@import "../node_modules/@rozaqi02/reusable-dashboard/dist/index.css";
 ```
 
 Ini wajib untuk CRA (Create React App). Tanpa ini dashboard tidak punya styling.

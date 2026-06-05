@@ -53,7 +53,7 @@ export default function ChartCard({
   className = "",
 }) {
   const content = (() => {
-    if (loading) return <SkeletonLoader className="h-64" />;
+    if (loading) return <SkeletonLoader style={{ height: 256 }} />;
 
     if (widget.type === "dailyArea") {
       return renderDailyArea(labels, filters, chartData.dailyTrends);
@@ -68,11 +68,11 @@ export default function ChartCard({
       return renderTopPackages(chartData.topPackages, labels, filters.sortPkgBy);
     }
 
-    return <div className="text-sm text-slate-500">Unsupported chart type.</div>;
+    return <div className="rdb-muted">Unsupported chart type.</div>;
   })();
 
   return (
-    <div className={`card p-4 ${className}`}>
+    <div className={`rdb-card rdb-chart-card ${className}`}>
       <ChartHeader
         title={labels[widget.label] || widget.label}
         icon={widget.icon}

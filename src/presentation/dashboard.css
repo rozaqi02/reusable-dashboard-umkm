@@ -384,6 +384,8 @@
 .rdb-filter-overlay-label { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: var(--rdb-radius-sm); border: 1px solid var(--rdb-border); cursor: pointer; font-size: 0.875rem; color: var(--rdb-text); }
 
 /* ─── ChartCard ──────────────────────────────────────────────────────── */
+.rdb-chart-card { padding: 16px; }
+.rdb-muted { font-size: 0.875rem; color: var(--rdb-text-muted); }
 .rdb-chart-header {
   display: flex;
   align-items: center;
