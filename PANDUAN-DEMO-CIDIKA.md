@@ -1,70 +1,39 @@
-# Panduan Demo Instalasi Modul ke Cidika Travel
+# Panduan Install Modul ke Cidika Travel (dari kondisi sekarang)
 
-## Kondisi cidika-travel SEKARANG (siap demo "sebelum"):
-- `Dashboard.jsx` → tampilan ORIGINAL cidika-travel, TANPA modul
-- `package.json` → TIDAK ada `@rozaqi02/reusable-dashboard`
-- `node_modules/@rozaqi02/` → masih ada (perlu dihapus manual sebelum demo)
-- URL: `/admin` → dashboard original
+## Kondisi cidika-travel SEKARANG:
 
----
-
-## PERSIAPAN SEBELUM DEMO (lakukan sekali)
-
-### Hapus folder modul dari node_modules
-
-Di File Explorer Windows, hapus folder:
-```
-D:\Projek\cidika-travel\node_modules\@rozaqi02\
-```
-
-Ini memastikan kondisi benar-benar "belum install".
+- `Dashboard.jsx` → versi **ORIGINAL manual** (tanpa modul, ~300 baris, semua inline)
+- `package.json` → belum ada `@rozaqi02/reusable-dashboard`
+- `supabaseClient.js` → sudah ada, pakai `REACT_APP_SUPABASE_URL`
+- `.env` → sudah ada dengan kredensial Supabase cidika
+- `recharts`, `lucide-react`, `@supabase/supabase-js` → sudah terinstall
+- Tailwind CSS → sudah terinstall dan dikonfigurasi
 
 ---
 
-## SAAT DEMO — Step by step
+## LANGKAH INSTALL (jalankan satu per satu)
 
----
+### Langkah 1 — Install modul
 
-### Step 1 — Tunjukkan kondisi "sebelum" (URL: /admin)
-
-Buka browser → login admin → buka `/admin`
-
-Tunjukkan ke dosen:
-- Dashboard sudah berjalan dengan data real Supabase
-- Tabel "Recent Bookings": package ID tampil sebagai UUID mentah (`abc12345...`)
-- Tabel: **tidak ada search bar**, **tidak ada pagination**
-- Semua kode ada dalam 1 file besar `Dashboard.jsx` (~300 baris)
-
-Buka `Dashboard.jsx` di VS Code → tunjukkan bahwa semua logika,
-komponen, dan tampilan ada dalam 1 file saja (tidak modular).
-
-Jelaskan:
-> "Ini dashboard yang sudah ada sebelumnya di cidika-travel.
-> Dibuat manual dari nol — semua komponen inline dalam 1 file.
-> Kalau mau dipakai di project lain, harus copy-paste dan ubah dari awal."
-
----
-
-### Step 2 — Install modul dari npm
+Buka terminal, arahkan ke cidika-travel:
 
 ```bash
 cd D:\Projek\cidika-travel
-npm install @rozaqi02/reusable-dashboard
+npm install @rozaqi02/reusable-dashboard@latest
 ```
 
-Tunjukkan output: `added 1 package` → modul dari npm.
+Output yang diharapkan: `added 1 package`
 
-Buka browser: https://www.npmjs.com/package/@rozaqi02/reusable-dashboard
-
-Jelaskan:
-> "Modul ini sudah dipublish ke npm registry.
-> Siapa saja bisa install dengan 1 perintah ini."
+**Catatan:** `recharts` dan `@supabase/supabase-js` sudah ada di cidika-travel,
+jadi tidak perlu install ulang. Modul langsung bisa dipakai.
 
 ---
 
-### Step 3 — Ganti Dashboard.jsx ke versi yang pakai modul
+### Langkah 2 — Ganti isi Dashboard.jsx
 
-Buka `Dashboard.jsx`, ganti SELURUH isinya dengan versi yang pakai modul:
+Buka file: `D:\Projek\cidika-travel\src\pages\admin\Dashboard.jsx`
+
+**Hapus seluruh isinya**, ganti dengan kode berikut:
 
 ```jsx
 import React, { useMemo } from "react";
@@ -85,19 +54,24 @@ const dashboardSource = createCidikaSupabaseSource(supabase);
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
   const languageCode = (i18n.language || "id").slice(0, 2);
-  const dateLocale = ({ id:"id-ID", en:"en-US", ja:"ja-JP" })[languageCode] || "en-US";
+  const dateLocale = useMemo(
+    () => ({ id: "id-ID", en: "en-US", ja: "ja-JP" })[languageCode] || "en-US",
+    [languageCode]
+  );
   const labels = useMemo(() => createDashboardLabels(t), [t]);
 
-  const { filters, updateFilter, resetFilters, loading, error, data, refresh, liveUpdateEnabled } =
-    useReusableDashboard({
-      config: cidikaWidgetConfig,
-      dataSource: dashboardSource,
-      adapter: adaptCidikaDashboardData,
-      createEmptyState: createEmptyDashboardData,
-      languageCode,
-      dateLocale,
-      labels,
-    });
+  const {
+    filters, updateFilter, resetFilters,
+    loading, error, data, refresh, liveUpdateEnabled,
+  } = useReusableDashboard({
+    config: cidikaWidgetConfig,
+    dataSource: dashboardSource,
+    adapter: adaptCidikaDashboardData,
+    createEmptyState: createEmptyDashboardData,
+    languageCode,
+    dateLocale,
+    labels,
+  });
 
   return (
     <ReusableDashboardView
@@ -117,44 +91,70 @@ export default function Dashboard() {
 }
 ```
 
-Tunjukkan: file yang tadinya ~300 baris → sekarang **~45 baris saja**.
+Simpan file (Ctrl+S).
 
 ---
 
-### Step 4 — Lihat perbedaan di browser (URL yang sama: /admin)
+### Langkah 3 — Jalankan aplikasi
 
-Simpan file → browser auto-refresh (atau `npm start` lagi)
+```bash
+npm start
+```
 
-Buka `/admin` → tunjukkan perbedaan:
+Buka browser → login admin → buka `/admin`
 
-| Fitur | Sebelum (manual) | Sesudah (modul) |
-|-------|-----------------|-----------------|
-| Tabel search | ❌ Tidak ada | ✅ Ada SearchBar |
-| Tabel pagination | ❌ Tidak ada | ✅ Ada pagination |
-| Package ID di tabel | UUID mentah `abc123...` | Nama paket yang sebenarnya |
-| Live update badge | ❌ Tidak ada | ✅ Badge "Live update" |
-| Kode Dashboard.jsx | ~300 baris | ~45 baris |
-| Komponen modular | ❌ Semua inline | ✅ Dari npm package |
-
----
-
-### Step 5 — Tunjukkan reusability (bonus)
-
-Buka `D:\Projek\reusable-dashboard-umkm\examples\toko-sepatu-app\src\pages\Dashboard.jsx`
-
-Tunjukkan bahwa Toko Sepatu juga import dari `@rozaqi02/reusable-dashboard`
-dengan konfigurasi berbeda (tokoSepatu vs cidika), tapi komponen tampilan **100% sama**.
-
-Jelaskan:
-> "Cidika Travel dan Toko Sepatu pakai modul yang sama.
-> Yang berbeda hanya 3 file: config, adapter, data source.
-> Komponen StatCard, ChartCard, DataTable — identik, tidak ditulis ulang."
+Dashboard seharusnya tampil dengan:
+- ✅ 4 stat cards dengan warna aksen berbeda (biru, hijau, violet, orange)
+- ✅ Badge "Live update" di header
+- ✅ SearchBar di tabel recent bookings
+- ✅ Pagination di tabel
 
 ---
 
-## Checklist sebelum demo
+## Tidak perlu mengubah apapun lagi
 
-- [ ] Folder `node_modules/@rozaqi02/` sudah dihapus dari cidika-travel
-- [ ] `npm start` di cidika-travel berjalan (versi original tanpa modul)
-- [ ] Dashboard `/admin` tampil dengan data (konfirmasi kondisi awal oke)
-- [ ] Screenshot dashboard versi original sebagai backup
+| Yang tidak perlu diubah | Alasan |
+|---|---|
+| `tailwind.config.js` | Modul sudah punya CSS sendiri, tidak butuh Tailwind project |
+| `.env` | Supabase credentials sudah ada dan valid |
+| `supabaseClient.js` | Sudah ada dan dipakai langsung oleh modul |
+| `package.json` | `recharts`, `@supabase/supabase-js` sudah ada |
+
+---
+
+## Poin untuk dosen saat demo
+
+**Tunjukkan perbandingan:**
+
+| | Dashboard manual (sebelum) | Pakai modul (sesudah) |
+|---|---|---|
+| Baris kode | ~300 baris | **~35 baris** |
+| Search di tabel | ❌ | ✅ |
+| Pagination | ❌ | ✅ |
+| Live update badge | ❌ | ✅ |
+| Stat card berwarna | ❌ | ✅ |
+| Nama paket di tabel | UUID mentah | Nama asli |
+
+**Penjelasan:** 
+> "Dengan 1 perintah `npm install` dan mengganti import, dashboard langsung
+> dapat fitur tambahan tanpa menulis ulang komponen. Komponen StatCard, ChartCard,
+> DataTable — semuanya dari modul, tidak ditulis ulang."
+
+**Tunjukkan Toko Sepatu juga:**
+> Buka `D:\Projek\reusable-dashboard-umkm\examples\toko-sepatu-app\src\pages\Dashboard.jsx`
+> → import dari modul yang sama, domain berbeda, komponen identik.
+
+---
+
+## Kalau ada error
+
+**Error: Cannot find module '@rozaqi02/reusable-dashboard'**
+→ Jalankan ulang `npm install @rozaqi02/reusable-dashboard@latest`
+
+**Dashboard tampil tapi stat cards tidak berwarna**
+→ Pastikan versi modul yang terinstall adalah 1.1.1+
+→ Cek dengan: `npm list @rozaqi02/reusable-dashboard`
+
+**Data semua 0**
+→ Filter mungkin "Confirmed only" — coba ganti ke "All status"
+→ Atau data di database memang kosong untuk rentang waktu default (30 hari terakhir)
