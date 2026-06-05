@@ -33,8 +33,29 @@ npm install @rozaqi02/reusable-dashboard
 npm install recharts @supabase/supabase-js
 ```
 
-> **Catatan:** CSS sudah otomatis terbundle di dalam paket ini (`dist/index.css`).
-> Tidak perlu menginstall atau mengkonfigurasi Tailwind CSS.
+### Import CSS
+
+CSS modul harus di-import secara eksplisit di file CSS utama project kamu.
+
+**Create React App** — tambahkan di `src/index.css`:
+```css
+@import "~@rozaqi02/reusable-dashboard/dist/index.css";
+```
+
+**Vite** — tambahkan di `src/index.css` atau `src/main.jsx`:
+```css
+/* index.css */
+@import "@rozaqi02/reusable-dashboard/dist/index.css";
+```
+```jsx
+// atau di main.jsx
+import "@rozaqi02/reusable-dashboard/dist/index.css";
+```
+
+**Next.js** — tambahkan di `app/globals.css` atau `pages/_app.jsx`:
+```css
+@import "@rozaqi02/reusable-dashboard/dist/index.css";
+```
 
 ---
 

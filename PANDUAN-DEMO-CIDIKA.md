@@ -24,8 +24,16 @@ npm install @rozaqi02/reusable-dashboard@latest
 
 Output yang diharapkan: `added 1 package`
 
-**Catatan:** `recharts` dan `@supabase/supabase-js` sudah ada di cidika-travel,
-jadi tidak perlu install ulang. Modul langsung bisa dipakai.
+### Langkah 1b — Import CSS modul
+
+Buka `D:\Projek\cidika-travel\src\index.css`, tambahkan baris ini
+**tepat setelah baris `@tailwind utilities;`**:
+
+```css
+@import "~@rozaqi02/reusable-dashboard/dist/index.css";
+```
+
+Ini wajib untuk CRA (Create React App). Tanpa ini dashboard tidak punya styling.
 
 ---
 
