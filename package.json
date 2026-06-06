@@ -1,6 +1,6 @@
 {
   "name": "@rozaqi02/reusable-dashboard",
-  "version": "1.1.4",
+  "version": "1.1.5",
   "description": "Reusable dashboard module for admin web apps (UMKM).",
   "type": "module",
   "private": false,
