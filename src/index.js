@@ -11,6 +11,9 @@ export {
   validateDashboardConfig,
 } from "./config/createDashboardConfig.js";
 
+// Universal — widget config dinamis untuk pendekatan plug-and-play
+export { createUniversalWidgetConfig } from "./config/createUniversalWidgetConfig.js";
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Data Adapter
 // ──────────────────────────────────────────────────────────────────────────────
@@ -26,12 +29,17 @@ export {
   adaptTokoSepatuData,
   createEmptyTokoSepatuData,
 } from "./data-adapter/tokoSepatuDashboardAdapter.js";
+export {
+  adaptUniversalData,
+  createEmptyUniversalData,
+} from "./data-adapter/universalAdapter.js";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Data Source
 // ──────────────────────────────────────────────────────────────────────────────
 export { createCidikaSupabaseSource } from "./data-source/cidikaSupabaseSource.js";
 export { createTokoSepatuSupabaseSource } from "./data-source/tokoSepatuSupabaseSource.js";
+export { createUniversalSource } from "./data-source/universalSupabaseSource.js";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Hook
@@ -75,6 +83,9 @@ export { default as DashboardLayout } from "./presentation/templates/DashboardLa
 // Presentation — Page-Level View
 // ──────────────────────────────────────────────────────────────────────────────
 export { ReusableDashboardView } from "./presentation/ReusableDashboardView.jsx";
+
+// AutoDashboard — komponen plug-and-play (Opsi 1): cukup beri props, tanpa file config.
+export { AutoDashboard } from "./presentation/AutoDashboard.jsx";
 
 // Setup Wizard — pop-up panduan konfigurasi (revisi dosen Opsi B)
 export { SetupWizard } from "./presentation/SetupWizard.jsx";

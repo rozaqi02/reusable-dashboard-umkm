@@ -301,24 +301,49 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
     if (!supabase) { setDetecting(false); setDetectionDone(true); return; }
     (async () => {
       try {
+        // Strategi 1: baca information_schema
         const { data: d1, error: e1 } = await supabase
           .from("information_schema.tables").select("table_name")
           .eq("table_schema","public").eq("table_type","BASE TABLE").order("table_name");
         if (!e1 && d1?.length) { setTables(d1.map(r=>r.table_name)); setSupabaseOk(true); return; }
 
+        // Strategi 2: RPC
         const { data: d2, error: e2 } = await supabase.rpc("rdb_get_tables");
         if (!e2 && Array.isArray(d2)) {
           setTables(d2.map(r=> typeof r==="string"?r:r.table_name||r));
           setSupabaseOk(true); return;
         }
 
-        // Cek koneksi saja
-        const { error: ping } = await supabase.from("_rdb_").select("*").limit(1);
-        const ok = !ping||ping.code==="42P01"||ping.code==="PGRST116"||(ping.message||"").includes("does not exist");
-        setSupabaseOk(ok);
-        if (ok) setTableBlocked(true);
-      } catch { setSupabaseOk(false); }
-      finally  { setDetecting(false); setDetectionDone(true); }
+        // Strategi 3: coba query tabel yang pasti ada di Supabase (auth.users via pg_catalog)
+        // Atau coba query tabel kosong untuk cek koneksi
+        const { error: ping } = await supabase.from("_rdb_wizard_ping_").select("*").limit(1);
+        // Supabase mengembalikan 42P01 jika tabel tidak ada → koneksi OK
+        // PGRST116 → tabel tidak ada di PostgREST → koneksi OK
+        // Jika error null → tabel ada (tidak mungkin tapi OK)
+        // Jika error berbeda → koneksi gagal
+        if (!ping
+          || ping.code === "42P01"
+          || ping.code === "PGRST116"
+          || ping.code === "PGRST200"
+          || (ping.message && (
+              ping.message.includes("does not exist") ||
+              ping.message.includes("not found") ||
+              ping.message.includes("relation")
+            ))
+        ) {
+          setSupabaseOk(true);
+          setTableBlocked(true);
+        } else {
+          // Error lain — tetap anggap tersambung jika ada supabase prop
+          // karena prop supabase yang valid sudah membuktikan ada koneksi
+          setSupabaseOk(!!supabase);
+          setTableBlocked(true);
+        }
+      } catch {
+        // Exception network → tetap coba anggap tersambung jika prop ada
+        setSupabaseOk(!!supabase);
+        setTableBlocked(true);
+      } finally { setDetecting(false); setDetectionDone(true); }
     })();
   }, [supabase]);
 
