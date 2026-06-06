@@ -5,6 +5,12 @@ export { cidikaWidgetConfig } from "./config/cidikaWidgetConfig.js";
 export { dummyUmkmWidgetConfig } from "./config/dummyUmkmWidgetConfig.js";
 export { tokoSepatuWidgetConfig } from "./config/tokoSepatuWidgetConfig.js";
 
+// Factory — mengemas semua konfigurasi menjadi 1 objek tunggal (revisi dosen)
+export {
+  createDashboardConfig,
+  validateDashboardConfig,
+} from "./config/createDashboardConfig.js";
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Data Adapter
 // ──────────────────────────────────────────────────────────────────────────────
@@ -69,6 +75,9 @@ export { default as DashboardLayout } from "./presentation/templates/DashboardLa
 // Presentation — Page-Level View
 // ──────────────────────────────────────────────────────────────────────────────
 export { ReusableDashboardView } from "./presentation/ReusableDashboardView.jsx";
+
+// Setup Wizard — pop-up panduan konfigurasi (revisi dosen Opsi B)
+export { SetupWizard } from "./presentation/SetupWizard.jsx";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Utils

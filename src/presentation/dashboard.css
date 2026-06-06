@@ -494,3 +494,254 @@
 /* ─── ChartHeader ────────────────────────────────────────────────────── */
 .rdb-chart-title-wrap { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .rdb-chart-title { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 600; color: var(--rdb-text); }
+
+/* ─── SetupWizard ────────────────────────────────────────────────────── */
+.rdb-wizard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: var(--rdb-font);
+}
+
+.rdb-wizard-modal {
+  background: var(--rdb-bg-card);
+  border: 1px solid var(--rdb-border);
+  border-radius: var(--rdb-radius);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  width: 100%;
+  max-width: 720px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.rdb-wizard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--rdb-border);
+  background: var(--rdb-bg-subtle);
+}
+.rdb-wizard-header-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rdb-wizard-logo { font-size: 1.75rem; line-height: 1; }
+.rdb-wizard-close {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rdb-radius-xs);
+  border: 1px solid var(--rdb-border);
+  background: transparent;
+  color: var(--rdb-text-muted);
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: background-color 0.15s;
+}
+.rdb-wizard-close:hover { background: var(--rdb-border); color: var(--rdb-text); }
+
+.rdb-wizard-steps {
+  display: flex;
+  gap: 4px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--rdb-border);
+  overflow-x: auto;
+}
+.rdb-wizard-step-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--rdb-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rdb-text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--rdb-font);
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.rdb-wizard-step-btn:hover { background: var(--rdb-bg-subtle); color: var(--rdb-text); }
+.rdb-wizard-step-active {
+  background: var(--rdb-blue-50);
+  color: var(--rdb-blue-600);
+  border-color: var(--rdb-blue-400);
+}
+
+.rdb-wizard-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0;
+}
+.rdb-wizard-section {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rdb-wizard-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fef9c3;
+  border: 1px solid #fde047;
+  border-radius: var(--rdb-radius-sm);
+  color: #713f12;
+}
+.rdb-wizard-alert-icon { font-size: 1.25rem; flex-shrink: 0; }
+
+.rdb-wizard-issues {
+  background: var(--rdb-bg-subtle);
+  border: 1px solid var(--rdb-border);
+  border-radius: var(--rdb-radius-sm);
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rdb-wizard-issue-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--rdb-text);
+}
+.rdb-wizard-issue-icon { flex-shrink: 0; }
+
+.rdb-wizard-flow {
+  background: var(--rdb-bg-subtle);
+  border: 1px solid var(--rdb-border);
+  border-radius: var(--rdb-radius-sm);
+  padding: 16px;
+}
+.rdb-wizard-flow-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.rdb-wizard-flow-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--rdb-bg-card);
+  border: 1px solid var(--rdb-border);
+  border-radius: var(--rdb-radius-sm);
+  min-width: 100px;
+  text-align: center;
+}
+.rdb-wizard-flow-num  { font-size: 1.25rem; font-weight: 700; color: var(--rdb-blue-600); }
+.rdb-wizard-flow-label{ font-size: 0.8rem; font-weight: 600; color: var(--rdb-text); }
+.rdb-wizard-flow-desc { font-size: 0.7rem; color: var(--rdb-text-muted); }
+.rdb-wizard-flow-arrow{ font-size: 1.25rem; color: var(--rdb-text-muted); }
+
+.rdb-wizard-step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.rdb-wizard-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--rdb-blue-500);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.rdb-wizard-code {
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  padding: 14px 16px;
+  border-radius: var(--rdb-radius-sm);
+  overflow-x: auto;
+  font-family: "SF Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+  white-space: pre;
+  margin: 0;
+  border: 1px solid #334155;
+}
+.rdb-wizard-code-inline {
+  background: var(--rdb-bg-subtle);
+  border: 1px solid var(--rdb-border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 0.8em;
+  font-family: "SF Mono", Consolas, monospace;
+  color: var(--rdb-blue-600);
+}
+
+.rdb-wizard-tip {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  border-radius: var(--rdb-radius-sm);
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  color: #14532d;
+  line-height: 1.5;
+}
+
+.rdb-wizard-supabase-reader {
+  background: var(--rdb-bg-subtle);
+  border: 1px solid var(--rdb-border);
+  border-radius: var(--rdb-radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rdb-wizard-table-error {
+  font-size: 0.8rem;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: var(--rdb-radius-xs);
+  padding: 8px 12px;
+}
+.rdb-wizard-table-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rdb-wizard-table-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rdb-wizard-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  background: var(--rdb-blue-50);
+  color: var(--rdb-blue-600);
+  border: 1px solid var(--rdb-blue-400);
+  font-family: "SF Mono", Consolas, monospace;
+}

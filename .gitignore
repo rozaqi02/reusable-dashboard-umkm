@@ -7,15 +7,19 @@ npm-debug.log*
 # Coverage reports
 coverage/
 
-# Toko sepatu app build output
+# Toko sepatu app (demo app — build output dan dependencies)
 examples/toko-sepatu-app/node_modules/
 examples/toko-sepatu-app/build/
 examples/toko-sepatu-app/.env
 
-# Dokumen pribadi
+# Dokumen laporan (file binary besar, tidak perlu di repo)
 *.docx
-*.docx.txt
+laporan/extracted_clean.txt
 
 # Editor / IDE settings
 .vscode/
 .idea/
+
+# OS files
+Thumbs.db
+desktop.ini
