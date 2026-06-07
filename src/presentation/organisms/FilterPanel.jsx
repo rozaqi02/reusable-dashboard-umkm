@@ -12,7 +12,7 @@ const SORT_DIR_OPTIONS = ["desc", "asc"];
 export default function FilterPanel({ filters, labels, onFilterChange, onResetFilters, className = "" }) {
   return (
     <div className={["rdb-filter-panel", className].filter(Boolean).join(" ")}>
-      {/* Row 1 */}
+      
       <div className="rdb-filter-row">
         <select className="rdb-select" value={filters.statusScope}
           onChange={e => onFilterChange("statusScope", e.target.value)}>
@@ -59,7 +59,7 @@ export default function FilterPanel({ filters, labels, onFilterChange, onResetFi
         />
       </div>
 
-      {/* Row 2 */}
+      
       <div className="rdb-filter-actions">
         <Button variant="secondary" size="sm" onClick={onResetFilters}>{labels.reset}</Button>
         <div className="rdb-filter-sort">

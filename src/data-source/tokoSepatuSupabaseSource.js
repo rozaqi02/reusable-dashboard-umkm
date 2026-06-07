@@ -1,13 +1,4 @@
-/**
- * tokoSepatuSupabaseSource — Data-source layer untuk studi kasus
- * Toko Sepatu Online.
- *
- * Mengimplementasikan kontrak yang sama dengan cidikaSupabaseSource:
- * - fetchDashboardSnapshot({ fromISO, toISO, statusScope })
- * - subscribeLiveUpdate(onEvent)
- *
- * Tabel yang diquery: orders, order_items, products, customers
- */
+
 
 function ensureNoError(response, message) {
   if (response?.error) {
@@ -17,24 +8,17 @@ function ensureNoError(response, message) {
   }
 }
 
-/**
- * Membuat data source untuk Toko Sepatu Online.
- *
- * @param {object} supabase - Instance Supabase client.
- * @returns {object} Objek data source { fetchDashboardSnapshot, subscribeLiveUpdate }.
- */
+
 export function createTokoSepatuSupabaseSource(supabase) {
   return {
-    /**
-     * Mengambil snapshot data dashboard dari Supabase.
-     */
+    
     async fetchDashboardSnapshot({
       fromISO,
       toISO,
       audience,
       statusScope,
     }) {
-      // Query semua orders dalam rentang waktu (dengan order_items untuk top products)
+      
       const ordersQuery = supabase
         .from("orders")
         .select(
@@ -44,7 +28,7 @@ export function createTokoSepatuSupabaseSource(supabase) {
         .lte("created_at", toISO)
         .order("created_at", { ascending: true });
 
-      // Query recent orders (10 terbaru) dengan nama customer
+      
       const recentQuery = supabase
         .from("orders")
         .select(
@@ -78,7 +62,7 @@ export function createTokoSepatuSupabaseSource(supabase) {
       const recentRaw = recentRes.data || [];
       const products = productsRes.data || [];
 
-      // Map recent orders ke format yang adapter harapkan
+      
       const recent = recentRaw.map((row) => ({
         id: row.id,
         created_at: row.created_at,
@@ -102,9 +86,7 @@ export function createTokoSepatuSupabaseSource(supabase) {
       };
     },
 
-    /**
-     * Subscribe ke perubahan realtime pada tabel orders dan products.
-     */
+    
     subscribeLiveUpdate(onEvent) {
       const channel = supabase
         .channel("toko-sepatu-dashboard-live")

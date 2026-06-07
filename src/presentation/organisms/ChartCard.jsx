@@ -19,10 +19,7 @@ import ChartHeader from "../molecules/ChartHeader.jsx";
 import SkeletonLoader from "../atoms/SkeletonLoader.jsx";
 import { formatIDR } from "../../utils/formatters.js";
 
-/**
- * Palet warna default untuk grafik.
- * @type {string[]}
- */
+
 const COLORS = [
   "#0ea5e9",
   "#a78bfa",
@@ -32,18 +29,7 @@ const COLORS = [
   "#22d3ee",
 ];
 
-/**
- * ChartCard — Organism kartu grafik yang mengintegrasikan ChartHeader
- * dengan area visualisasi. Mendukung tipe grafik area, pie, dan bar.
- *
- * @param {object} props
- * @param {object} props.widget - Konfigurasi widget chart.
- * @param {object} props.labels - Objek label i18n.
- * @param {boolean} props.loading - Apakah sedang loading.
- * @param {object} props.filters - State filter dashboard.
- * @param {object} props.chartData - Data untuk semua jenis chart.
- * @param {string} [props.className=""] - ClassName tambahan.
- */
+
 export default function ChartCard({
   widget,
   labels,
@@ -82,13 +68,7 @@ export default function ChartCard({
   );
 }
 
-/**
- * Merender grafik area harian (daily area chart).
- * @param {object} labels - Label i18n.
- * @param {object} filters - Filter dashboard.
- * @param {Array} dailyData - Data daily trends.
- * @returns {React.ReactElement} Komponen AreaChart.
- */
+
 function renderDailyArea(labels, filters, dailyData = []) {
   return (
     <ResponsiveContainer width="100%" height={256}>
@@ -140,11 +120,7 @@ function renderDailyArea(labels, filters, dailyData = []) {
   );
 }
 
-/**
- * Merender diagram lingkaran (Pie/Donut Chart).
- * @param {Array} data - Data distribusi.
- * @returns {React.ReactElement} Komponen PieChart.
- */
+
 function renderPie(data = []) {
   return (
     <ResponsiveContainer width="100%" height={256}>
@@ -171,13 +147,7 @@ function renderPie(data = []) {
   );
 }
 
-/**
- * Merender grafik batang (Bar Chart) untuk paket teratas.
- * @param {Array} data - Data top packages.
- * @param {object} labels - Label i18n.
- * @param {string} sortPkgBy - Metrik pengurutan (bookings/revenue).
- * @returns {React.ReactElement} Komponen BarChart.
- */
+
 function renderTopPackages(data = [], labels, sortPkgBy) {
   return (
     <ResponsiveContainer width="100%" height={256}>
@@ -208,21 +178,21 @@ function renderTopPackages(data = [], labels, sortPkgBy) {
 }
 
 ChartCard.propTypes = {
-  /** Konfigurasi widget chart. */
+  
   widget: PropTypes.shape({
     id: PropTypes.string.isRequired,
     type: PropTypes.string.isRequired,
     label: PropTypes.string.isRequired,
     icon: PropTypes.string,
   }).isRequired,
-  /** Objek label i18n. */
+  
   labels: PropTypes.object.isRequired,
-  /** Apakah sedang loading. */
+  
   loading: PropTypes.bool,
-  /** State filter dashboard. */
+  
   filters: PropTypes.object,
-  /** Data untuk semua jenis chart. */
+  
   chartData: PropTypes.object,
-  /** ClassName tambahan. */
+  
   className: PropTypes.string,
 };

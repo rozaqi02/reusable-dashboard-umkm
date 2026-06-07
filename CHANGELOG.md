@@ -2,6 +2,19 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.0] - 2026-06-07
+
+### Added
+
+1. **Zero-Config Mode & Terapkan Langsung** di `<AutoDashboard>` — Developer bisa memanggil `<AutoDashboard supabase={supabase} />` tanpa props `table` & `columns`. Wizard akan terbuka otomatis, dan tombol **"🚀 Terapkan Langsung"** di langkah terakhir akan menyimpan konfigurasi ke `localStorage` (`rdb_wizard_config`) dan merender dashboard secara instant.
+2. **Tombol Reconfigure ("🛠️ Wizard")** — Ditambahkan di header dashboard untuk memicu kembali Setup Wizard agar pengguna dapat mengubah konfigurasi/pemetaan tabel sewaktu-waktu.
+3. **Configurable Page Size** — Dropdown selector di atas tabel transaksi terbaru untuk memilih ukuran halaman (**5 / 10 / 25 / 50** baris). Pilihan pengguna disimpan di `localStorage` (`rdb_table_page_size`) agar persisten saat halaman direfresh.
+
+### Fixed
+
+1. Batasan ukuran halaman (pageSize) pada `DataTable` diperketat antara minimal 5 dan maksimal 50 baris untuk menjaga performa rendering dashboard.
+2. Penyesuaian styling CSS untuk dropdown `.rdb-select-sm` yang modern, clean, dan support dark mode.
+
 ## [1.2.1] - 2026-06-07
 
 ### Fixed

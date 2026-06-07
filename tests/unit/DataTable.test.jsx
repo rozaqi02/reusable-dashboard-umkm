@@ -116,4 +116,38 @@ describe("UT-02: DataTable", () => {
     expect(container).toBeTruthy();
     expect(screen.getByText("Empty")).toBeTruthy();
   });
+
+  test("enforce minimum 5 and maximum 50 for pageSize", () => {
+    const manyRows = Array.from({ length: 100 }, (_, i) => ({
+      id: String(i),
+      name: `User ${i}`,
+      total: i * 1000,
+      status: "confirmed",
+      statusLabel: "Confirmed",
+    }));
+
+    // Test with pageSize too small (e.g., 2)
+    const { rerender } = render(
+      <DataTable
+        columns={TEST_COLUMNS}
+        data={manyRows}
+        labels={TEST_LABELS}
+        pageSize={2}
+      />
+    );
+    // Should enforce minimum of 5
+    expect(screen.getByText(/1–5 of 100/)).toBeTruthy();
+
+    // Test with pageSize too large (e.g., 100)
+    rerender(
+      <DataTable
+        columns={TEST_COLUMNS}
+        data={manyRows}
+        labels={TEST_LABELS}
+        pageSize={100}
+      />
+    );
+    // Should enforce maximum of 50
+    expect(screen.getByText(/1–50 of 100/)).toBeTruthy();
+  });
 });

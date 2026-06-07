@@ -236,6 +236,23 @@
 }
 .rdb-input:disabled { opacity: 0.5; cursor: not-allowed; }
 .rdb-input::placeholder { color: var(--rdb-text-subtle); }
+.rdb-select-sm {
+  padding: 4px 24px 4px 8px;
+  font-size: 0.75rem;
+  border-radius: var(--rdb-radius-xs);
+  width: auto;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+.dark .rdb-select-sm {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
 .rdb-label {
   display: block;
   font-size: 0.75rem;

@@ -1,25 +1,8 @@
-/**
- * dummyUmkmDashboardAdapter — Data-adapter layer untuk studi kasus
- * aplikasi dummy UMKM non-travel (penjualan produk).
- *
- * Adapter ini membuktikan bahwa modul reusable dashboard dapat digunakan
- * pada domain bisnis yang berbeda dari Cidika Travel hanya dengan
- * mengganti adapter, tanpa mengubah komponen inti.
- *
- * Struktur data Supabase dummy UMKM yang diharapkan:
- * - Tabel `orders`   : id, created_at, total_amount, status, customer_name, product_id
- * - Tabel `products` : id, name
- * - Tabel `customers`: id, name
- */
+
 
 import { toNumber, buildDayBuckets } from "../utils/adapterHelpers.js";
 
-/**
- * Membuat state kosong yang sesuai dengan kontrak data dummy UMKM.
- * Dipanggil oleh useReusableDashboard sebagai initial state dan saat error.
- *
- * @returns {object} Empty dashboard data object.
- */
+
 export function createEmptyDummyUmkmData() {
   return {
     stats: {
@@ -40,33 +23,14 @@ export function createEmptyDummyUmkmData() {
   };
 }
 
-/**
- * Memetakan data mentah dari Supabase dummy UMKM ke format standar widget.
- *
- * Format `raw` yang diharapkan dari dataSource:
- * ```
- * {
- *   bookings: Array<{ id, created_at, total_amount, status, customer_name, product_id }>,
- *   recent:   Array<{ id, created_at, customer_name, total_amount, status, product_id }>,
- *   staticCounts: { packages: number, sections: number }  // opsional
- * }
- * ```
- *
- * @param {object} params
- * @param {object} params.raw        - Data mentah dari dataSource.
- * @param {object} params.filters    - State filter aktif.
- * @param {object} params.range      - Rentang tanggal { fromISO, toISO, daysWindow }.
- * @param {string} params.dateLocale - Locale untuk format tanggal (misal: "id-ID").
- * @param {object} [params.labels]   - Label i18n (opsional, untuk format status).
- * @returns {object} Objek data standar { stats, charts, table }.
- */
+
 export function adaptDummyUmkmData({ raw, filters, range, dateLocale, labels }) {
   if (!raw) return createEmptyDummyUmkmData();
 
   const orders = raw.bookings || [];
   const recent = raw.recent || [];
 
-  // Bangun bucket harian untuk chart tren
+  
   const dailyBuckets = buildDayBuckets(range.daysWindow, range.fromISO, dateLocale);
   const dayLookup = new Map(dailyBuckets.map((b) => [b.dateKey, b]));
 
@@ -98,7 +62,7 @@ export function adaptDummyUmkmData({ raw, filters, range, dateLocale, labels }) 
     }
   });
 
-  // Distribusi status untuk pie chart
+  
   const statusDistribution = Array.from(statusMap.entries())
     .sort((a, b) => b[1] - a[1])
     .map(([status, count]) => ({
@@ -107,7 +71,7 @@ export function adaptDummyUmkmData({ raw, filters, range, dateLocale, labels }) 
       count,
     }));
 
-  // Tabel recent orders — field mapping ke kontrak standar
+  
   const recentBookings = recent.map((row) => {
     const status = String(row.status || "pending").toLowerCase();
     return {

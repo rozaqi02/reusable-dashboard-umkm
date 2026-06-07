@@ -1,25 +1,9 @@
-/**
- * tokoSepatuDashboardAdapter — Data-adapter layer untuk studi kasus
- * Toko Sepatu Online (domain retail/e-commerce).
- *
- * Adapter ini membuktikan bahwa modul reusable dashboard dapat digunakan
- * pada domain bisnis yang berbeda dari Cidika Travel hanya dengan
- * mengganti adapter, tanpa mengubah komponen inti.
- *
- * Struktur data Supabase Toko Sepatu yang diharapkan:
- * - Tabel `orders`      : id, created_at, total_amount, status, customer_id
- * - Tabel `products`    : id, name, brand, category, price_idr, stock
- * - Tabel `customers`   : id, name, email, phone, city
- * - Tabel `order_items` : id, order_id, product_id, qty, price_idr, subtotal
- */
+
 
 import { shortId } from "../utils/formatters.js";
 import { toNumber, buildDayBuckets, sortMapEntries } from "../utils/adapterHelpers.js";
 
-/**
- * Membuat state kosong yang sesuai dengan kontrak data toko sepatu.
- * @returns {object} Empty dashboard data object.
- */
+
 export function createEmptyTokoSepatuData() {
   return {
     stats: {
@@ -43,24 +27,14 @@ export function createEmptyTokoSepatuData() {
   };
 }
 
-/**
- * Memetakan data mentah dari Supabase Toko Sepatu ke format standar widget.
- *
- * @param {object} params
- * @param {object} params.raw        - Data mentah dari dataSource.
- * @param {object} params.filters    - State filter aktif.
- * @param {object} params.range      - Rentang tanggal { fromISO, toISO, daysWindow }.
- * @param {string} params.dateLocale - Locale untuk format tanggal.
- * @param {object} [params.labels]   - Label i18n.
- * @returns {object} Objek data standar { stats, charts, table }.
- */
+
 export function adaptTokoSepatuData({ raw, filters, range, dateLocale, labels }) {
   if (!raw) return createEmptyTokoSepatuData();
 
   const orders = raw.bookings || [];
   const recent = raw.recent || [];
 
-  // Bangun bucket harian untuk chart tren
+  
   const dailyBuckets = buildDayBuckets(range.daysWindow, range.fromISO, dateLocale);
   const dayLookup = new Map(dailyBuckets.map((b) => [b.dateKey, b]));
 
@@ -72,7 +46,7 @@ export function adaptTokoSepatuData({ raw, filters, range, dateLocale, labels })
   let ordersPending = 0;
   let revenueConfirm = 0;
 
-  // Buat lookup nama produk
+  
   const productNameMap = new Map();
   (raw.products || []).forEach((p) => {
     productNameMap.set(p.id, p.name);
@@ -100,7 +74,7 @@ export function adaptTokoSepatuData({ raw, filters, range, dateLocale, labels })
       ordersConfirm += 1;
       revenueConfirm += total;
 
-      // Hitung produk terlaris dari order_items
+      
       const items = row.order_items || [];
       items.forEach((item) => {
         const pid = item.product_id;
@@ -112,7 +86,7 @@ export function adaptTokoSepatuData({ raw, filters, range, dateLocale, labels })
     }
   });
 
-  // Distribusi status
+  
   const statusDistribution = sortMapEntries(statusMap, "desc").map(
     ([status, count]) => ({
       status,
@@ -121,7 +95,7 @@ export function adaptTokoSepatuData({ raw, filters, range, dateLocale, labels })
     })
   );
 
-  // Top products
+  
   const metricMap =
     filters.sortPkgBy === "revenue" ? productRevenueMap : productCountMap;
 
@@ -133,10 +107,10 @@ export function adaptTokoSepatuData({ raw, filters, range, dateLocale, labels })
       value: toNumber(value),
     }));
 
-  // Tabel recent orders
+  
   const recentBookings = recent.map((row) => {
     const status = String(row.status || "pending").toLowerCase();
-    // Ambil nama produk dari item pertama atau dari join
+    
     const productName =
       row.product_name ||
       (row.order_items && row.order_items[0]

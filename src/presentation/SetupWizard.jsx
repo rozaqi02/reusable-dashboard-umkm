@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import PropTypes from "prop-types";
 import "./dashboard.css";
 
-// ─── Preset signatures ────────────────────────────────────────────────
+
 const PRESET_SIGNATURES = {
   cidika:    { name: "Cidika Travel",           tables: ["bookings","packages","package_locales"] },
   tokoSepatu:{ name: "Toko Sepatu / E-Commerce", tables: ["orders","products","customers"] },
@@ -15,7 +15,7 @@ function detectPreset(tables) {
   return null;
 }
 
-// ─── SQL helpers ──────────────────────────────────────────────────────
+
 const SQL_GRANT_SCHEMA = `GRANT SELECT ON information_schema.tables  TO anon;
 GRANT SELECT ON information_schema.columns TO anon;`;
 
@@ -35,8 +35,8 @@ ALTER TABLE public.${tbl} ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "dashboard_auth" ON public.${tbl}
   FOR SELECT TO authenticated USING (true);`;
 
-// ─── Code generator ───────────────────────────────────────────────────
-// SEMUA nama file lowercase agar tidak ada case-mismatch di webpack
+
+
 function generateCode({ tableName, colDate, colStatus, colTotal,
                         colCustomer, colItem, dashTitle,
                         confirmedValue, pendingValue }) {
@@ -201,7 +201,7 @@ export const myDashboardConfig = {
   },
 };`;
 
-  // PENTING: path import RELATIF dari src/pages/admin/ ke folder lain
+  
   const dashboard =
 `// src/pages/admin/Dashboard.jsx
 // AUTO-GENERATED oleh Setup Wizard @rozaqi02/reusable-dashboard
@@ -262,22 +262,22 @@ export default function Dashboard() {
   return { dataSource, adapter, widgetConfig, dashboard };
 }
 
-// ─── Komponen utama ───────────────────────────────────────────────────
-export function SetupWizard({ issues = [], onDismiss, supabase }) {
+
+export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
   const [dismissed, setDismissed] = useState(false);
   const [step, setStep]           = useState(0);
 
-  // Deteksi Supabase
+  
   const [detecting, setDetecting]         = useState(true);
   const [tables, setTables]               = useState([]);
-  const [columns, setColumns]             = useState({});   // { tbl: [{column_name,data_type}] }
-  const [sampleData, setSampleData]       = useState({});   // { tbl: [row,...] }
-  const [statusValues, setStatusValues]   = useState({});   // { tbl: {colName: [val,...]} }
+  const [columns, setColumns]             = useState({});   
+  const [sampleData, setSampleData]       = useState({});   
+  const [statusValues, setStatusValues]   = useState({});   
   const [supabaseOk, setSupabaseOk]       = useState(false);
   const [detectionDone, setDetectionDone] = useState(false);
   const [tableBlocked, setTableBlocked]   = useState(false);
 
-  // Mapping
+  
   const [selectedTable, setSelectedTable] = useState("");
   const [colDate,   setColDate]   = useState("");
   const [colStatus, setColStatus] = useState("");
@@ -290,37 +290,37 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
   const [loadingCols,  setLoadingCols]  = useState(false);
   const [colsBlocked,  setColsBlocked]  = useState(false);
 
-  // Generated
+  
   const [generatedCode, setGeneratedCode] = useState(null);
   const [activeTab, setActiveTab]         = useState("dashboard");
   const [copied, setCopied]               = useState("");
   const [showRls, setShowRls]             = useState(false);
 
-  // ── 1. Deteksi Supabase + baca tabel ─────────────────────────────
+  
   useEffect(() => {
     if (!supabase) { setDetecting(false); setDetectionDone(true); return; }
     (async () => {
       try {
-        // Strategi 1: baca information_schema
+        
         const { data: d1, error: e1 } = await supabase
           .from("information_schema.tables").select("table_name")
           .eq("table_schema","public").eq("table_type","BASE TABLE").order("table_name");
         if (!e1 && d1?.length) { setTables(d1.map(r=>r.table_name)); setSupabaseOk(true); return; }
 
-        // Strategi 2: RPC
+        
         const { data: d2, error: e2 } = await supabase.rpc("rdb_get_tables");
         if (!e2 && Array.isArray(d2)) {
           setTables(d2.map(r=> typeof r==="string"?r:r.table_name||r));
           setSupabaseOk(true); return;
         }
 
-        // Strategi 3: coba query tabel yang pasti ada di Supabase (auth.users via pg_catalog)
-        // Atau coba query tabel kosong untuk cek koneksi
+        
+        
         const { error: ping } = await supabase.from("_rdb_wizard_ping_").select("*").limit(1);
-        // Supabase mengembalikan 42P01 jika tabel tidak ada → koneksi OK
-        // PGRST116 → tabel tidak ada di PostgREST → koneksi OK
-        // Jika error null → tabel ada (tidak mungkin tapi OK)
-        // Jika error berbeda → koneksi gagal
+        
+        
+        
+        
         if (!ping
           || ping.code === "42P01"
           || ping.code === "PGRST116"
@@ -334,20 +334,20 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
           setSupabaseOk(true);
           setTableBlocked(true);
         } else {
-          // Error lain — tetap anggap tersambung jika ada supabase prop
-          // karena prop supabase yang valid sudah membuktikan ada koneksi
+          
+          
           setSupabaseOk(!!supabase);
           setTableBlocked(true);
         }
       } catch {
-        // Exception network → tetap coba anggap tersambung jika prop ada
+        
         setSupabaseOk(!!supabase);
         setTableBlocked(true);
       } finally { setDetecting(false); setDetectionDone(true); }
     })();
   }, [supabase]);
 
-  // ── 2. Baca kolom + sample data + nilai status otomatis ──────────
+  
   const analyzeTable = useCallback(async (tbl) => {
     if (!supabase || !tbl) return;
     if (columns[tbl]) { autoDetect(tbl, columns[tbl]); return; }
@@ -357,14 +357,14 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
     try {
       let cols = null;
 
-      // Strategi A: information_schema.columns
+      
       const { data: ca, error: ea } = await supabase
         .from("information_schema.columns")
         .select("column_name, data_type")
         .eq("table_schema","public").eq("table_name",tbl).order("ordinal_position");
       if (!ea && ca?.length) cols = ca;
 
-      // Strategi B: baca 1 baris → ambil keys
+      
       if (!cols) {
         const { data: sb, error: eb } = await supabase.from(tbl).select("*").limit(1);
         if (!eb && sb?.length > 0)
@@ -378,19 +378,19 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
         setColsBlocked(true);
       }
 
-      // Baca sample data (5 baris terbaru)
+      
       const { data: sample } = await supabase.from(tbl).select("*").limit(5);
       if (sample?.length > 0) {
         setSampleData(p => ({ ...p, [tbl]: sample }));
 
-        // Auto-detect nilai status dari data nyata
+        
         const statusCol = (cols || []).find(c =>
           ["status","state","kondisi","order_status"].includes(c.column_name.toLowerCase())
         )?.column_name;
         if (statusCol) {
           const uniqVals = [...new Set(sample.map(r => r[statusCol]).filter(Boolean))];
           setStatusValues(p => ({ ...p, [tbl]: { [statusCol]: uniqVals } }));
-          // Auto-pilih confirmed/pending dari nilai nyata
+          
           const vals = uniqVals.map(v => String(v).toLowerCase());
           const cfm = uniqVals.find(v => ["confirmed","selesai","lunas","paid","done","completed","approve"].includes(String(v).toLowerCase()));
           const pnd = uniqVals.find(v => ["pending","proses","menunggu","processing","waiting","draft"].includes(String(v).toLowerCase()));
@@ -447,7 +447,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
     widgetConfig:{ label: "myDashboardConfig.js",   path: "src/config/myDashboardConfig.js" },
   };
 
-  // ── Helper: mini preview table ────────────────────────────────────
+  
   function PreviewTable({ rows, cols: previewCols }) {
     if (!rows?.length || !previewCols?.length) return null;
     const validCols = previewCols.filter(c => c && rows[0]?.[c] !== undefined);
@@ -485,32 +485,32 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
     <div className="rdb-wizard-overlay" role="dialog" aria-modal="true">
       <div className="rdb-wizard-modal">
 
-        {/* Header */}
+        
         <div className="rdb-wizard-header">
           <div className="rdb-wizard-header-title">
-            <span className="rdb-wizard-logo">🛠️</span>
+            <span className="rdb-wizard-logo"></span>
             <div>
               <div className="rdb-h2" style={{ margin:0 }}>Setup Dashboard Wizard</div>
               <div className="rdb-caption">
                 {detecting ? "Menghubungi Supabase…"
                   : supabaseOk
                     ? tables.length > 0
-                      ? `✅ Tersambung · ${tables.length} tabel ditemukan`
-                      : "✅ Tersambung · ketik nama tabel di Step 2"
+                      ? `✓ Tersambung · ${tables.length} tabel ditemukan`
+                      : "✓ Tersambung · ketik nama tabel di Step 2"
                     : "Ikuti langkah di bawah untuk menghubungkan Supabase"}
               </div>
             </div>
           </div>
-          <button type="button" className="rdb-wizard-close" onClick={handleDismiss}>✕</button>
+          <button type="button" className="rdb-wizard-close" onClick={handleDismiss}>X</button>
         </div>
 
-        {/* Step Nav */}
+        
         <div className="rdb-wizard-steps">
           {["1. Koneksi", "2. Pilih Tabel", "3. Konfirmasi", "4. Kode Jadi"].map((lbl, i) => (
             <button key={i} type="button"
               className={`rdb-wizard-step-btn ${step===i?"rdb-wizard-step-active":""}`}
               onClick={() => setStep(i)}>
-              {step > i ? "✅ " : ""}{lbl}
+              {step > i ? "✓ " : ""}{lbl}
             </button>
           ))}
         </div>
@@ -518,9 +518,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
         <div className="rdb-wizard-body">
           <div className="rdb-wizard-section">
 
-            {/* ══════════════════════════════════════════════════════
-                STEP 0 — KONEKSI & STATUS
-            ══════════════════════════════════════════════════════ */}
+            
             {step === 0 && (
               <>
                 {issues.length > 0 && (
@@ -530,13 +528,13 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                     </div>
                     {issues.map((iss,i) => (
                       <div key={i} className="rdb-wizard-issue-item">
-                        <span>❌</span><span className="rdb-body">{iss}</span>
+                        <span>✗</span><span className="rdb-body">{iss}</span>
                       </div>
                     ))}
                   </div>
                 )}
 
-                {/* Status */}
+                
                 <div className="rdb-wizard-flow" style={{ marginBottom:16 }}>
                   <div className="rdb-caption" style={{ fontWeight:600, marginBottom:10 }}>
                     🔍 Status koneksi Supabase:
@@ -546,7 +544,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   ) : (
                     <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
                       <div className="rdb-wizard-issue-item">
-                        <span>{supabaseOk?"✅":"❌"}</span>
+                        <span>{supabaseOk?"✓":"✗"}</span>
                         <span className="rdb-body">
                           {supabaseOk ? "Supabase tersambung"
                             : 'Tidak tersambung — tambahkan prop supabase={supabase} ke <ReusableDashboardView>'}
@@ -554,7 +552,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                       </div>
                       {supabaseOk && (
                         <div className="rdb-wizard-issue-item">
-                          <span>{tables.length>0?"✅":"⚠️"}</span>
+                          <span>{tables.length>0?"✓":"!"}</span>
                           <span className="rdb-body">
                             {tables.length>0
                               ? `Wizard membaca ${tables.length} tabel langsung dari database`
@@ -566,11 +564,11 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   )}
                 </div>
 
-                {/* SQL izin baca tabel */}
+                
                 {supabaseOk && tableBlocked && (
                   <div style={{ marginBottom:16 }}>
                     <div className="rdb-wizard-alert" style={{ marginBottom:8 }}>
-                      <span className="rdb-wizard-alert-icon">🔑</span>
+                      <span className="rdb-wizard-alert-icon">Izin</span>
                       <div>
                         <div className="rdb-body" style={{ fontWeight:600 }}>
                           Agar wizard bisa baca daftar tabel otomatis
@@ -586,7 +584,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                         className="rdb-btn rdb-btn-secondary rdb-btn-sm"
                         style={{ position:"absolute", top:6, right:6 }}
                         onClick={() => copyCode(SQL_GRANT_SCHEMA,"grant")}>
-                        {copied==="grant"?"✅":"📋"} Salin
+                        {copied==="grant"?"✓":""} Salin
                       </button>
                       <pre className="rdb-wizard-code" style={{ fontSize:"0.72rem" }}>
                         {SQL_GRANT_SCHEMA}
@@ -595,7 +593,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   </div>
                 )}
 
-                {/* RLS guide (collapsible) */}
+                
                 {supabaseOk && (
                   <div style={{ marginBottom:16 }}>
                     <button type="button"
@@ -621,7 +619,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                             className="rdb-btn rdb-btn-secondary rdb-btn-sm"
                             style={{ position:"absolute", top:6, right:6 }}
                             onClick={() => copyCode(sqlRls("nama_tabel"),"rls")}>
-                            {copied==="rls"?"✅":"📋"} Salin
+                            {copied==="rls"?"✓":""} Salin
                           </button>
                           <pre className="rdb-wizard-code" style={{ fontSize:"0.7rem" }}>
                             {sqlRls("nama_tabel")}
@@ -649,9 +647,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
               </>
             )}
 
-            {/* ══════════════════════════════════════════════════════
-                STEP 1 — PILIH TABEL + AUTO-ANALYZE
-            ══════════════════════════════════════════════════════ */}
+            
             {step === 1 && (
               <>
                 <div className="rdb-wizard-step-title">
@@ -663,7 +659,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   <strong> otomatis membaca kolom dan sample data</strong> dari tabel tersebut.
                 </div>
 
-                {/* Daftar tabel */}
+                
                 {tables.length > 0 && (
                   <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:16 }}>
                     {tables.map(tbl => {
@@ -675,7 +671,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                           onClick={() => { setSelectedTable(tbl); analyzeTable(tbl); }}
                           className={`rdb-btn rdb-btn-sm ${isSelected?"rdb-btn-primary":"rdb-btn-secondary"}`}
                           style={{ fontFamily:"monospace", fontSize:"0.82rem" }}>
-                          {isSelected ? "✅ " : ""}
+                          {isSelected ? "✓ " : ""}
                           {tbl}
                           {isSelected && hasColumns ? ` (${columns[tbl].length} kolom)` : ""}
                         </button>
@@ -684,7 +680,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   </div>
                 )}
 
-                {/* Input manual */}
+                
                 <div style={{ marginBottom:16 }}>
                   <label className="rdb-label">
                     {tables.length > 0 ? "Atau ketik nama tabel lain:" : "Ketik nama tabel kamu:"}
@@ -703,17 +699,17 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   </div>
                 </div>
 
-                {/* Hasil analisis */}
+                
                 {selectedTable && !loadingCols && (
                   <>
                     {colNames.length > 0 && (
                       <>
                         <div className="rdb-wizard-tip" style={{ marginBottom:8 }}>
-                          ✅ <strong>{colNames.length} kolom</strong> ditemukan.
+                          ✓ <strong>{colNames.length} kolom</strong> ditemukan.
                           {sample.length > 0 && ` ${sample.length} baris sample data terbaca.`}
                           {" "}Kolom sudah otomatis diisi di step berikutnya.
                         </div>
-                        {/* Preview sample */}
+                        
                         {sample.length > 0 && (
                           <PreviewTable
                             rows={sample}
@@ -724,7 +720,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                     )}
                     {colsBlocked && (
                       <div className="rdb-wizard-alert">
-                        <span className="rdb-wizard-alert-icon">ℹ️</span>
+                        <span className="rdb-wizard-alert-icon">Info</span>
                         <div>
                           <div className="rdb-body" style={{ fontWeight:600 }}>
                             Kolom tidak bisa terbaca otomatis
@@ -758,9 +754,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
               </>
             )}
 
-            {/* ══════════════════════════════════════════════════════
-                STEP 2 — KONFIRMASI KOLOM (bukan mapping manual)
-            ══════════════════════════════════════════════════════ */}
+            
             {step === 2 && (
               <>
                 <div className="rdb-wizard-step-title">
@@ -774,7 +768,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   Periksa sebentar dan sesuaikan jika ada yang salah.
                 </div>
 
-                {/* Kolom tersedia */}
+                
                 {colNames.length > 0 && (
                   <div className="rdb-wizard-supabase-reader" style={{ marginBottom:16 }}>
                     <div className="rdb-caption" style={{ fontWeight:600, marginBottom:6 }}>
@@ -788,7 +782,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   </div>
                 )}
 
-                {/* 5 field mapping */}
+                
                 <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
                   {[
                     { label:"Kolom Tanggal *",          hint:"Tipe timestamp/date", val:colDate,     set:setColDate,     ph:"created_at" },
@@ -812,7 +806,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   ))}
                 </div>
 
-                {/* Nilai status — AUTO DETECT dari data nyata */}
+                
                 <div className="rdb-wizard-flow" style={{ marginBottom:16 }}>
                   <div className="rdb-caption" style={{ fontWeight:600, marginBottom:4 }}>
                     Nilai status yang ditemukan di data kamu:
@@ -829,12 +823,12 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                             <button type="button"
                               className={`rdb-btn rdb-btn-sm ${confirmedVal===String(v)?"rdb-btn-primary":"rdb-btn-secondary"}`}
                               onClick={() => setConfirmedVal(String(v))}>
-                              {confirmedVal===String(v)?"✅ ":""}Selesai = <strong>{String(v)}</strong>
+                              {confirmedVal===String(v)?"✓ ":""}Selesai = <strong>{String(v)}</strong>
                             </button>
                             <button type="button"
                               className={`rdb-btn rdb-btn-sm ${pendingVal===String(v)?"rdb-btn-primary":"rdb-btn-secondary"}`}
                               onClick={() => setPendingVal(String(v))}>
-                              {pendingVal===String(v)?"✅ ":""}Proses = <strong>{String(v)}</strong>
+                              {pendingVal===String(v)?"✓ ":""}Proses = <strong>{String(v)}</strong>
                             </button>
                           </div>
                         ))}
@@ -860,7 +854,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   </div>
                 </div>
 
-                {/* Preview data nyata sesuai mapping */}
+                
                 {sample.length > 0 && colDate && colStatus && colTotal && (
                   <div style={{ marginBottom:16 }}>
                     <div className="rdb-caption" style={{ fontWeight:600, marginBottom:4 }}>
@@ -884,19 +878,17 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                     onClick={() => setStep(1)}>← Kembali</button>
                   <button type="button" className="rdb-btn rdb-btn-primary rdb-btn-sm"
                     disabled={!canGen} onClick={handleGenerate}>
-                    ✨ Generate Kode →
+                     Generate Kode →
                   </button>
                 </div>
               </>
             )}
 
-            {/* ══════════════════════════════════════════════════════
-                STEP 3 — KODE SIAP PAKAI
-            ══════════════════════════════════════════════════════ */}
+            
             {step === 3 && generatedCode && (
               <>
                 <div className="rdb-wizard-step-title">
-                  <span className="rdb-wizard-step-num">✅</span>
+                  <span className="rdb-wizard-step-num">✓</span>
                   <span className="rdb-h3" style={{ margin:0 }}>Kode Sudah Jadi!</span>
                 </div>
 
@@ -905,7 +897,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   Tidak perlu mengubah isi kode — langsung save dan jalankan.
                 </div>
 
-                {/* Checklist */}
+                
                 <div className="rdb-wizard-issues" style={{ marginBottom:12 }}>
                   {Object.entries(TAB_INFO).map(([key, info], i) => (
                     <div key={key} className="rdb-wizard-issue-item">
@@ -931,7 +923,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                   </div>
                 </div>
 
-                {/* Tab file */}
+                
                 <div style={{ display:"flex", gap:4, flexWrap:"wrap", marginBottom:4 }}>
                   {Object.entries(TAB_INFO).map(([key, info]) => (
                     <button key={key} type="button"
@@ -952,16 +944,16 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                     className="rdb-btn rdb-btn-secondary rdb-btn-sm"
                     style={{ position:"absolute", top:8, right:8, zIndex:1 }}
                     onClick={() => copyCode(generatedCode[activeTab], activeTab)}>
-                    {copied===activeTab ? "✅ Tersalin!" : "📋 Salin kode"}
+                    {copied===activeTab ? "✓ Tersalin!" : " Salin kode"}
                   </button>
                   <pre className="rdb-wizard-code" style={{ maxHeight:280, overflow:"auto" }}>
                     {generatedCode[activeTab]}
                   </pre>
                 </div>
 
-                {/* Reminder RLS */}
+                
                 <div className="rdb-wizard-alert" style={{ marginTop:10, marginBottom:4 }}>
-                  <span className="rdb-wizard-alert-icon">⚠️</span>
+                  <span className="rdb-wizard-alert-icon">!</span>
                   <div>
                     <div className="rdb-body" style={{ fontWeight:600 }}>Data tidak muncul di dashboard?</div>
                     <div className="rdb-caption" style={{ marginTop:4 }}>
@@ -972,7 +964,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                         className="rdb-btn rdb-btn-secondary rdb-btn-sm"
                         style={{ position:"absolute", top:4, right:4 }}
                         onClick={() => copyCode(`ALTER TABLE public.${selectedTable} DISABLE ROW LEVEL SECURITY;`, "rlsquick")}>
-                        {copied==="rlsquick"?"✅":"📋"}
+                        {copied==="rlsquick"?"✓":""}
                       </button>
                       <pre className="rdb-wizard-code" style={{ fontSize:"0.72rem" }}>
                         {`ALTER TABLE public.${selectedTable} DISABLE ROW LEVEL SECURITY;`}
@@ -984,6 +976,28 @@ export function SetupWizard({ issues = [], onDismiss, supabase }) {
                 <div style={{ display:"flex", gap:8, justifyContent:"flex-end", marginTop:10 }}>
                   <button type="button" className="rdb-btn rdb-btn-secondary rdb-btn-sm"
                     onClick={() => setStep(2)}>← Edit mapping</button>
+                  {onComplete && (
+                    <button type="button" className="rdb-btn rdb-btn-primary rdb-btn-sm"
+                      style={{ backgroundColor: "var(--rdb-green-600)", borderColor: "var(--rdb-green-600)" }}
+                      onClick={() => {
+                        onComplete({
+                          table: selectedTable.trim(),
+                          columns: {
+                            date: colDate,
+                            status: colStatus,
+                            total: colTotal,
+                            customer: colCustomer || undefined,
+                            item: colItem || undefined,
+                          },
+                          confirmedValue: confirmedVal || "confirmed",
+                          pendingValue: pendingVal || "pending",
+                          title: dashTitle || "Dashboard",
+                        });
+                        handleDismiss();
+                      }}>
+                      Terapkan Langsung
+                    </button>
+                  )}
                   <button type="button" className="rdb-btn rdb-btn-primary rdb-btn-sm"
                     onClick={handleDismiss}>Tutup wizard ✓</button>
                 </div>
@@ -1001,4 +1015,5 @@ SetupWizard.propTypes = {
   issues:    PropTypes.arrayOf(PropTypes.string),
   onDismiss: PropTypes.func,
   supabase:  PropTypes.object,
+  onComplete: PropTypes.func,
 };

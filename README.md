@@ -32,9 +32,24 @@ CSS sudah terbundle — tidak perlu konfigurasi Tailwind.
 ## 0. Cara Tercepat — `<AutoDashboard>` (Plug & Play)
 
 Kalau kamu hanya ingin dashboard jadi **tanpa menulis file config apa pun**, pakai
-komponen `<AutoDashboard>`. Cukup beri tahu nama tabel dan pemetaan kolom — modul
-merakit data source, adapter, dan widget config secara otomatis di balik layar.
+komponen `<AutoDashboard>`.
 
+Ada dua cara untuk menggunakannya:
+
+### Opsi A: Zero-Config Mode (Rekomendasi — v1.3.0+)
+Cukup panggil komponen dengan prop `supabase` saja:
+```jsx
+import { AutoDashboard } from "@rozaqi02/reusable-dashboard";
+import { supabase } from "./lib/supabaseClient";
+
+export default function Dashboard() {
+  return <AutoDashboard supabase={supabase} />;
+}
+```
+Saat pertama kali dibuka, **Setup Wizard** akan muncul secara otomatis. Kamu bisa memilih tabel, memetakan kolom secara visual, lalu klik tombol **"🚀 Terapkan Langsung"** di langkah terakhir. Konfigurasi akan disimpan di `localStorage` (`rdb_wizard_config`) dan dashboard langsung tampil. Jika ingin mengubah konfigurasi di kemudian hari, klik tombol **"🛠️ Wizard"** di kanan atas dashboard.
+
+### Opsi B: Mengisi Props Manual
+Beri tahu nama tabel dan pemetaan kolom melalui props:
 ```jsx
 import { AutoDashboard } from "@rozaqi02/reusable-dashboard";
 import { supabase } from "./lib/supabaseClient";
@@ -61,6 +76,9 @@ export default function Dashboard() {
 ```
 
 Jangan lupa import CSS-nya sekali saja (lihat [Bab 1](#1-instalasi)).
+
+### Fitur Tambahan: Paginasi Fleksibel (v1.3.0+)
+Tabel transaksi pada dashboard kini dilengkapi selector baris (**5 / 10 / 25 / 50** baris per halaman) di pojok kanan atas tabel. Pilihan pengguna akan disimpan otomatis di `localStorage` (`rdb_table_page_size`).
 
 ### Props `<AutoDashboard>`
 
@@ -1343,10 +1361,20 @@ mulai dari mana tanpa harus baca README dari awal."*
 ### Cara kerja
 
 Wizard aktif ketika salah satu kondisi terpenuhi:
-- Prop `dashboardConfig` (dari `createDashboardConfig`) punya `_meta.isValid === false`
-- Prop `config`, `labels`, atau `labels.formatStatusLabel` tidak ditemukan
+- Komponen `<AutoDashboard>` dipanggil tanpa props `table` dan `columns` (Zero-Config mode, v1.3.0+) dan belum ada konfigurasi tersimpan di `localStorage`.
+- Prop `dashboardConfig` (dari `createDashboardConfig`) punya `_meta.isValid === false`.
+- Prop `config`, `labels`, atau `labels.formatStatusLabel` tidak ditemukan pada `<ReusableDashboardView>`.
 
 Wizard **tidak** muncul jika semua konfigurasi sudah valid.
+
+### 🚀 Terapkan Langsung (Zero-Config / Render Langsung) (v1.3.0+)
+
+Di langkah terakhir wizard (Langkah 4), terdapat tombol **"🚀 Terapkan Langsung"** di samping tombol "Tutup wizard". Tombol ini ditujukan untuk penggunaan dengan komponen `<AutoDashboard>` (Zero-Config). 
+
+Ketika tombol ini diklik:
+1. Konfigurasi hasil pemetaan visual langsung diterapkan ke dashboard saat itu juga.
+2. Konfigurasi disimpan ke browser client via `localStorage` dengan key `rdb_wizard_config`.
+3. Dashboard akan langsung ter-render tanpa mengharuskan developer menyalin kode konfigurasi ke codebase proyek.
 
 ### Fitur wizard
 
@@ -1410,7 +1438,7 @@ import { SetupWizard } from "@rozaqi02/reusable-dashboard";
 
 ### Menutup wizard
 
-Klik tombol **"Lanjutkan tanpa wizard"** atau **"Tutup & lanjutkan ✓"** di Step 3.
+Klik tombol **"Lanjutkan tanpa wizard"** (di Step 1) atau **"Tutup wizard ✓"** (di Step 4).
 Wizard tidak muncul lagi selama sesi berlangsung (state `wizardDismissed` disimpan
 di level komponen).
 

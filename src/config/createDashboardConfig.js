@@ -1,37 +1,4 @@
-/**
- * createDashboardConfig — Factory function untuk mengemas semua konfigurasi
- * dashboard dalam satu objek tunggal.
- *
- * Sebelum adanya factory ini, developer harus menyiapkan 3 file terpisah
- * (widgetConfig, adapter, dataSource) dan mengimpornya satu per satu ke hook.
- * Dengan factory ini cukup 1 objek yang diserahkan ke useReusableDashboard.
- *
- * @param {object} options
- * @param {object}   options.widgetConfig    - Konfigurasi widget deklaratif.
- * @param {object}   options.dataSource      - Objek data source (fetchDashboardSnapshot, subscribeLiveUpdate).
- * @param {Function} options.adapter         - Fungsi adapter pure function.
- * @param {Function} options.createEmptyState - Fungsi pembuat state kosong.
- * @param {object}   [options.labels]        - Objek label UI (opsional, bisa di-override di komponen).
- * @param {string}   [options.languageCode="id"] - Kode bahasa (id / en).
- * @param {string}   [options.dateLocale="id-ID"] - Locale format tanggal.
- *
- * @returns {object} Objek config terpadu yang siap dipakai useReusableDashboard.
- *
- * @example
- * // Sebelum (3 import terpisah):
- * const source = createCidikaSupabaseSource(supabase);
- * useReusableDashboard({ config: cidikaWidgetConfig, dataSource: source,
- *   adapter: adaptCidikaDashboardData, createEmptyState: createEmptyDashboardData, ... })
- *
- * // Sesudah (1 file config):
- * const dashboardConfig = createDashboardConfig({
- *   widgetConfig: cidikaWidgetConfig,
- *   dataSource: createCidikaSupabaseSource(supabase),
- *   adapter: adaptCidikaDashboardData,
- *   createEmptyState: createEmptyDashboardData,
- * });
- * useReusableDashboard(dashboardConfig)
- */
+
 export function createDashboardConfig({
   widgetConfig,
   dataSource,
@@ -41,7 +8,7 @@ export function createDashboardConfig({
   languageCode = "id",
   dateLocale = "id-ID",
 }) {
-  // Validasi minimal — membantu developer yang lupa mengisi bagian penting
+  
   const missing = [];
   if (!widgetConfig)    missing.push("widgetConfig");
   if (!dataSource)      missing.push("dataSource");
@@ -49,7 +16,7 @@ export function createDashboardConfig({
   if (!createEmptyState) missing.push("createEmptyState");
 
   return {
-    // Properti yang langsung dibaca useReusableDashboard
+    
     config: widgetConfig,
     dataSource,
     adapter,
@@ -58,7 +25,7 @@ export function createDashboardConfig({
     dateLocale,
     labels,
 
-    // Metadata untuk setup wizard & validasi
+    
     _meta: {
       isValid: missing.length === 0,
       missing,
@@ -74,13 +41,7 @@ export function createDashboardConfig({
   };
 }
 
-/**
- * Memvalidasi apakah sebuah dashboardConfig sudah lengkap dan siap dipakai.
- * Digunakan oleh SetupWizard untuk menentukan apakah perlu menampilkan panduan.
- *
- * @param {object} dashboardConfig - Hasil dari createDashboardConfig.
- * @returns {{ valid: boolean, issues: string[] }}
- */
+
 export function validateDashboardConfig(dashboardConfig) {
   const issues = [];
 

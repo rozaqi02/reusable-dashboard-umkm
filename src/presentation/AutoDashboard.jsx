@@ -10,11 +10,7 @@ import {
 } from "../data-adapter/universalAdapter.js";
 import { createUniversalWidgetConfig } from "../config/createUniversalWidgetConfig.js";
 
-/**
- * Default labels — versi bahasa Indonesia yang lengkap, termasuk fungsi
- * dayLabel / formatStatusLabel / formatAudienceLabel yang WAJIB ada agar
- * FilterPanel & chart tidak crash. Client dapat menimpa sebagian via prop `labels`.
- */
+
 const DEFAULT_LABELS = {
   title: "Dashboard",
   refresh: "Muat ulang",
@@ -79,25 +75,7 @@ function buildLabels(overrides = {}) {
   return labels;
 }
 
-/**
- * AutoDashboard — Komponen plug-and-play untuk domain transaksional.
- *
- * Client cukup memberi tahu nama tabel & pemetaan kolom; seluruh data source,
- * adapter, dan widget config dirakit otomatis di dalam komponen ini. Tidak perlu
- * menulis file konfigurasi terpisah.
- *
- * Cocok untuk data transaksional yang memiliki: waktu + status + (opsional) nilai uang.
- * Mencakup mayoritas UMKM: travel, retail, laundry, klinik, restoran, rental, kursus, bengkel.
- *
- * @example
- * <AutoDashboard
- *   supabase={supabase}
- *   table="bookings"
- *   columns={{ date: "created_at", status: "status", total: "total_idr", customer: "customer_name", item: "package_id" }}
- *   confirmedValue="confirmed"
- *   title="Dashboard Cidika"
- * />
- */
+
 export function AutoDashboard({
   supabase,
   table,
@@ -109,28 +87,46 @@ export function AutoDashboard({
   languageCode = "id",
   dateLocale = "id-ID",
 }) {
-  // Jika konfigurasi minimum belum lengkap → tampilkan wizard panduan.
-  const isConfigured = Boolean(supabase && table && columns?.date);
+  const [wizardResult, setWizardResult] = React.useState(() => {
+    try {
+      const stored = localStorage.getItem("rdb_wizard_config");
+      if (stored) {
+        return JSON.parse(stored);
+      }
+    } catch (e) {}
+    return null;
+  });
+
+  const [showWizardForce, setShowWizardForce] = React.useState(false);
+
+  const activeTable = table || wizardResult?.table;
+  const activeColumns = columns || wizardResult?.columns;
+  const activeConfirmedValue = confirmedValue || wizardResult?.confirmedValue || "confirmed";
+  const activePendingValue = pendingValue || wizardResult?.pendingValue || "pending";
+  const activeTitle = title !== "Dashboard" ? title : (wizardResult?.title || title);
+
+  const isConfigured = Boolean(supabase && activeTable && activeColumns?.date);
+  const showWizard = showWizardForce || !isConfigured;
 
   const labels = React.useMemo(
-    () => buildLabels({ ...labelOverrides, title }),
-    [labelOverrides, title]
+    () => buildLabels({ ...labelOverrides, title: activeTitle }),
+    [labelOverrides, activeTitle]
   );
 
   const widgetConfig = React.useMemo(
-    () => createUniversalWidgetConfig(columns || {}),
-    [columns]
+    () => createUniversalWidgetConfig(activeColumns || {}),
+    [activeColumns]
   );
 
   const dataSource = React.useMemo(() => {
     if (!isConfigured) return null;
-    return createUniversalSource(supabase, { table, columns });
-  }, [isConfigured, supabase, table, columns]);
+    return createUniversalSource(supabase, { table: activeTable, columns: activeColumns });
+  }, [isConfigured, supabase, activeTable, activeColumns]);
 
   const adapter = React.useMemo(
     () => (args) =>
-      adaptUniversalData({ ...args, options: { confirmedValue, pendingValue } }),
-    [confirmedValue, pendingValue]
+      adaptUniversalData({ ...args, options: { confirmedValue: activeConfirmedValue, pendingValue: activePendingValue } }),
+    [activeConfirmedValue, activePendingValue]
   );
 
   const dashboard = useReusableDashboard({
@@ -143,16 +139,27 @@ export function AutoDashboard({
     labels,
   });
 
-  // Belum dikonfigurasi → tampilkan wizard agar client tahu apa yang kurang.
-  if (!isConfigured) {
+  if (showWizard) {
     const issues = [];
     if (!supabase) issues.push("Prop 'supabase' belum diisi (Supabase client).");
-    if (!table) issues.push("Prop 'table' belum diisi (nama tabel sumber data).");
-    if (!columns?.date)
+    if (!activeTable) issues.push("Prop 'table' belum diisi (nama tabel sumber data).");
+    if (!activeColumns?.date)
       issues.push("Prop 'columns.date' belum diisi (kolom timestamp).");
+
     return (
       <div className="rdb-view">
-        <SetupWizard issues={issues} supabase={supabase} onDismiss={() => {}} />
+        <SetupWizard
+          issues={issues}
+          supabase={supabase}
+          onDismiss={() => setShowWizardForce(false)}
+          onComplete={(result) => {
+            setWizardResult(result);
+            try {
+              localStorage.setItem("rdb_wizard_config", JSON.stringify(result));
+            } catch (err) {}
+            setShowWizardForce(false);
+          }}
+        />
       </div>
     );
   }
@@ -171,16 +178,17 @@ export function AutoDashboard({
       dateLocale={dateLocale}
       liveUpdateEnabled={dashboard.liveUpdateEnabled}
       supabase={supabase}
+      onReconfigure={() => setShowWizardForce(true)}
     />
   );
 }
 
 AutoDashboard.propTypes = {
-  /** Supabase client instance (WAJIB). */
+  
   supabase: PropTypes.object,
-  /** Nama tabel sumber data (WAJIB), mis. "bookings" / "orders". */
+  
   table: PropTypes.string,
-  /** Pemetaan kolom: { date, status, total, customer, item, audience }. date WAJIB. */
+  
   columns: PropTypes.shape({
     date: PropTypes.string,
     status: PropTypes.string,
@@ -189,13 +197,13 @@ AutoDashboard.propTypes = {
     item: PropTypes.string,
     audience: PropTypes.string,
   }),
-  /** Nilai status yang dihitung "berhasil" (default "confirmed"). */
+  
   confirmedValue: PropTypes.string,
-  /** Nilai status yang dihitung "menunggu" (default "pending"). */
+  
   pendingValue: PropTypes.string,
-  /** Judul dashboard. */
+  
   title: PropTypes.string,
-  /** Override sebagian/seluruh label UI. */
+  
   labels: PropTypes.object,
   languageCode: PropTypes.string,
   dateLocale: PropTypes.string,

@@ -35,16 +35,12 @@ export function createDefaultFilters(base = {}) {
   };
 }
 
-/** Tahun minimum yang diizinkan untuk input tanggal kustom. */
+
 const MIN_YEAR = 2000;
-/** Batas maksimum rentang hari untuk mencegah loop tak terhingga (5 tahun). */
+
 const MAX_DAYS_WINDOW = 365 * 5;
 
-/**
- * Memvalidasi apakah tanggal masuk akal (tahun >= MIN_YEAR dan <= tahun sekarang + 1).
- * @param {Date} date
- * @returns {boolean}
- */
+
 function isReasonableDate(date) {
   if (!date || Number.isNaN(date.getTime())) return false;
   const year = date.getFullYear();
@@ -69,7 +65,7 @@ export function resolveDateRange({ daysPreset, dateFrom, dateTo }) {
   let from = dateFrom ? new Date(dateFrom) : fallbackFrom;
   let to = dateTo ? new Date(dateTo) : fallbackTo;
 
-  // Jika tanggal tidak masuk akal (misal tahun 0202), gunakan fallback
+  
   if (!isReasonableDate(from)) from = fallbackFrom;
   if (!isReasonableDate(to)) to = fallbackTo;
 
@@ -82,7 +78,7 @@ export function resolveDateRange({ daysPreset, dateFrom, dateTo }) {
   const fromISO = startOfDayISO(from);
   const toISO = endOfDayISO(to);
   const diffMs = new Date(toISO).getTime() - new Date(fromISO).getTime();
-  // Cap daysWindow agar tidak pernah melebihi MAX_DAYS_WINDOW
+  
   const daysWindow = Math.min(
     MAX_DAYS_WINDOW,
     Math.max(1, Math.round(diffMs / 86400000) + 1)

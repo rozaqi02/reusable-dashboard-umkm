@@ -1,19 +1,4 @@
-/**
- * createUniversalWidgetConfig — Membangun widgetConfig deklaratif secara dinamis
- * berdasarkan kolom yang dipetakan client.
- *
- * Widget yang ditampilkan menyesuaikan kolom yang tersedia:
- * - Selalu: 4 stat card (jumlah, revenue, rata-rata, konversi),
- *           chart tren harian, chart distribusi status.
- * - Jika ada kolom `audience` → tambahkan chart distribusi audiens.
- * - Jika ada kolom `item`     → tambahkan chart "Top Items".
- * - Kolom tabel menyesuaikan kolom yang dipetakan.
- *
- * @param {object} columns - Pemetaan kolom yang sama dengan source/adapter.
- * @param {object} [opts]
- * @param {string} [opts.id="universal.dashboard"] - ID konfigurasi.
- * @returns {object} widgetConfig kompatibel dengan ReusableDashboardView.
- */
+
 export function createUniversalWidgetConfig(columns = {}, opts = {}) {
   const hasAudience = Boolean(columns.audience);
   const hasItem = Boolean(columns.item);

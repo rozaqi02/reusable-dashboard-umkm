@@ -1,16 +1,4 @@
-/**
- * Widget Configuration — Toko Sepatu Online (Studi Kasus Dummy UMKM Non-Travel)
- *
- * Konfigurasi ini membuktikan bahwa modul reusable dashboard dapat digunakan
- * pada domain bisnis yang berbeda (retail sepatu) hanya dengan mendefinisikan
- * konfigurasi baru tanpa mengubah komponen inti.
- *
- * Perbedaan dengan cidikaWidgetConfig:
- * - 4 stat cards (orders, revenue, avg order, products)
- * - 2 charts (daily trends, status distribution)
- * - 1 tabel (recent orders) dengan 5 kolom
- * - Filter lebih sederhana (tanpa audience, tanpa pending overlay)
- */
+
 export const tokoSepatuWidgetConfig = {
   id: "toko.sepatu.dashboard",
   defaultFilters: {

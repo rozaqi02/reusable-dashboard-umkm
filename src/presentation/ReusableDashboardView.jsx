@@ -12,54 +12,39 @@ import DataTable from "./organisms/DataTable.jsx";
 import { SetupWizard } from "./SetupWizard.jsx";
 import { validateDashboardConfig } from "../config/createDashboardConfig.js";
 
-/**
- * ReusableDashboardView — Komponen halaman (Page) dashboard utama.
- *
- * Fitur tambahan (revisi dosen — Opsi B):
- * - Secara otomatis mendeteksi apakah konfigurasi sudah valid.
- * - Jika belum valid, menampilkan SetupWizard (pop-up panduan interaktif).
- * - Developer dapat menutup wizard untuk lanjut tanpa konfigurasi.
- * - Prop `supabase` opsional: mengaktifkan fitur baca tabel langsung di wizard.
- * - Prop `dashboardConfig` opsional: jika diisi (hasil createDashboardConfig),
- *   validasi dilakukan otomatis.
- *
- * @param {object} props
- * @param {object}   props.config            - Konfigurasi widget dashboard.
- * @param {object}   props.labels            - Objek label i18n.
- * @param {boolean}  props.loading           - Status loading data.
- * @param {string}   [props.error]           - Pesan error jika ada.
- * @param {object}   [props.filters]         - State filter dashboard.
- * @param {Function} props.onFilterChange    - Callback perubahan filter.
- * @param {Function} props.onResetFilters    - Callback reset filter.
- * @param {Function} props.onRefresh         - Callback refresh data.
- * @param {object}   [props.data]            - Data dashboard.
- * @param {string}   [props.dateLocale]      - Locale untuk format tanggal.
- * @param {boolean}  [props.liveUpdateEnabled] - Apakah live update aktif.
- * @param {object}   [props.supabase]        - Supabase client (aktifkan fitur baca tabel di wizard).
- * @param {object}   [props.dashboardConfig] - Hasil createDashboardConfig() untuk validasi otomatis.
- */
+
 export function ReusableDashboardView({
   config, labels, loading, error, filters,
   onFilterChange, onResetFilters, onRefresh,
   data, dateLocale, liveUpdateEnabled,
-  supabase, dashboardConfig,
+  supabase, dashboardConfig, onReconfigure,
 }) {
-  // ── Deteksi apakah setup wizard perlu ditampilkan ──────────────────
-  // Validasi dilakukan berdasarkan dashboardConfig (jika ada) atau
-  // pengecekan manual pada prop config & labels.
+  
+  
+  
   const [wizardDismissed, setWizardDismissed] = React.useState(false);
+  const [pageSize, setPageSize] = React.useState(() => {
+    try {
+      const stored = localStorage.getItem("rdb_table_page_size");
+      if (stored) {
+        const val = parseInt(stored, 10);
+        if ([5, 10, 25, 50].includes(val)) return val;
+      }
+    } catch (e) {}
+    return 10;
+  });
 
   const configIssues = React.useMemo(() => {
     if (wizardDismissed) return [];
 
-    // Jika developer menyertakan dashboardConfig (dari createDashboardConfig),
-    // gunakan validator bawaan factory
+    
+    
     if (dashboardConfig) {
       const { issues } = validateDashboardConfig(dashboardConfig);
       return issues;
     }
 
-    // Fallback: validasi manual pada prop langsung
+    
     const issues = [];
     if (!config)                              issues.push("Prop 'config' (widgetConfig) belum diisi.");
     if (!config?.widgets?.stats?.length)      issues.push("widgetConfig.widgets.stats kosong. Tambahkan minimal 1 stat card.");
@@ -73,7 +58,7 @@ export function ReusableDashboardView({
 
   const showWizard = !wizardDismissed && configIssues.length > 0;
 
-  // ── Guard: jika config benar-benar null, render wizard saja ────────
+  
   if (!config || !config.widgets) {
     return (
       <div className="rdb-view">
@@ -88,7 +73,7 @@ export function ReusableDashboardView({
 
   return (
     <div className="rdb-view">
-      {/* Setup Wizard (muncul saat konfigurasi belum lengkap) */}
+      
       {showWizard && (
         <SetupWizard
           issues={configIssues}
@@ -99,7 +84,7 @@ export function ReusableDashboardView({
 
       <div className="rdb-view-container">
 
-        {/* Header + Filter */}
+        
         <div className="rdb-header-panel">
           <div className="rdb-header-top">
             <div className="rdb-header-title-group">
@@ -108,9 +93,17 @@ export function ReusableDashboardView({
                 <Badge status="success">{labels?.liveUpdate ?? "Live"}</Badge>
               ) : null}
             </div>
-            <Button variant="secondary" size="sm" onClick={() => onRefresh()} title={labels?.refresh ?? "Refresh"}>
-              <Icon name="RotateCcw" size={16} />
-            </Button>
+            <div style={{ display: "flex", gap: 8 }}>
+              {onReconfigure && (
+                <Button variant="secondary" size="sm" onClick={onReconfigure} title="Buka Setup Wizard">
+                  <Icon name="Settings" size={16} />
+                  <span>Wizard</span>
+                </Button>
+              )}
+              <Button variant="secondary" size="sm" onClick={() => onRefresh()} title={labels?.refresh ?? "Refresh"}>
+                <Icon name="RotateCcw" size={16} />
+              </Button>
+            </div>
           </div>
 
           {error ? (
@@ -126,7 +119,7 @@ export function ReusableDashboardView({
             onFilterChange={onFilterChange} onResetFilters={onResetFilters} />
         </div>
 
-        {/* Stat Cards */}
+        
         <div className="rdb-stats-grid">
           {loading
             ? Array.from({ length: config.widgets.stats.length || 4 }).map((_, i) => (
@@ -143,7 +136,7 @@ export function ReusableDashboardView({
               ))}
         </div>
 
-        {/* Chart Cards */}
+        
         <div className="rdb-charts-grid">
           {config.widgets.charts.map(widget => (
             <ChartCard key={widget.id} widget={widget} labels={labels ?? {}}
@@ -151,12 +144,35 @@ export function ReusableDashboardView({
           ))}
         </div>
 
-        {/* Data Table */}
+        
         <div className="rdb-card" style={{ padding: 16 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}
-            className="rdb-h3">
-            <Icon name={config.widgets.table.icon ?? "Calendar"} size={18} />
-            {labels?.[config.widgets.table.label] ?? config.widgets.table.label}
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:12, marginBottom:12 }}>
+            <div style={{ display:"flex", alignItems:"center", gap:8 }} className="rdb-h3">
+              <Icon name={config.widgets.table.icon ?? "Calendar"} size={18} />
+              <span>{labels?.[config.widgets.table.label] ?? config.widgets.table.label}</span>
+            </div>
+            <div className="rdb-table-size-selector" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <label htmlFor="rdb-pagesize-select" className="rdb-caption">
+                {labels?.pageSizeLabel ?? "Tampilkan:"}
+              </label>
+              <select
+                id="rdb-pagesize-select"
+                className="rdb-select rdb-select-sm"
+                value={pageSize}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value, 10);
+                  setPageSize(val);
+                  try {
+                    localStorage.setItem("rdb_table_page_size", String(val));
+                  } catch (err) {}
+                }}
+              >
+                <option value={5}>5</option>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
+            </div>
           </div>
           {loading ? (
             <SkeletonLoader style={{ height: 192 }} />
@@ -169,7 +185,7 @@ export function ReusableDashboardView({
               emptyLabel={labels?.[config.widgets.table.emptyLabel] ?? config.widgets.table.emptyLabel}
               searchable={true}
               sortable={true}
-              pageSize={10}
+              pageSize={pageSize}
             />
           )}
         </div>
@@ -191,8 +207,9 @@ ReusableDashboardView.propTypes = {
   data: PropTypes.object,
   dateLocale: PropTypes.string,
   liveUpdateEnabled: PropTypes.bool,
-  /** Supabase client — aktifkan fitur baca tabel di wizard */
+  
   supabase: PropTypes.object,
-  /** Hasil createDashboardConfig() — untuk validasi otomatis wizard */
+  
   dashboardConfig: PropTypes.object,
+  onReconfigure: PropTypes.func,
 };

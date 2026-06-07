@@ -1,30 +1,4 @@
-/**
- * universalSupabaseSource — Data source generik untuk SEMUA domain transaksional.
- *
- * Berbeda dengan source preset (cidika / tokoSepatu) yang menulis nama kolom
- * secara hard-code, source ini menerima "column mapping" sebagai objek runtime.
- * Artinya client tidak perlu menulis file data source baru — cukup memberi tahu
- * nama tabel & nama kolom yang dipakai di database mereka.
- *
- * Kontrak keluaran tetap sama dengan source lain agar kompatibel dengan
- * useReusableDashboard:
- *   { bookings, recent, packageLocales, staticCounts }
- *
- * Setiap baris dinormalisasi ke bentuk kanonik sehingga adapter universal
- * tidak perlu tahu nama kolom asli:
- *   { id, created_at, status, total_idr, item, customer_name, audience }
- *
- * @param {object} supabase - Supabase client instance.
- * @param {object} options
- * @param {string}  options.table - Nama tabel sumber (mis. "bookings", "orders").
- * @param {object}  options.columns - Pemetaan kolom:
- *   - date     {string}  WAJIB. Kolom timestamp (mis. "created_at").
- *   - status   {string}  Opsional. Kolom status (mis. "status").
- *   - total    {string}  Opsional. Kolom nilai uang (mis. "total_idr").
- *   - customer {string}  Opsional. Kolom nama pelanggan.
- *   - item     {string}  Opsional. Kolom nama produk/paket/layanan.
- *   - audience {string}  Opsional. Kolom segmen audiens.
- */
+
 export function createUniversalSource(supabase, { table, columns = {} } = {}) {
   if (!supabase) {
     throw new Error("createUniversalSource: prop 'supabase' wajib diisi.");
@@ -47,12 +21,12 @@ export function createUniversalSource(supabase, { table, columns = {} } = {}) {
     audience: columns.audience || null,
   };
 
-  // Daftar kolom unik yang perlu di-select dari database
+  
   const selectCols = Array.from(
     new Set(["id", ...Object.values(map).filter(Boolean)])
   ).join(", ");
 
-  // Mengubah satu baris database menjadi bentuk kanonik
+  
   const normalize = (row) => ({
     id: row.id ?? row[map.date],
     created_at: row[map.date],

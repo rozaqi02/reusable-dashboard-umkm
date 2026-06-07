@@ -7,9 +7,10 @@ import { formatDate, formatIDR } from "../../utils/formatters.js";
 
 export default function DataTable({
   columns, data = [], labels = {}, dateLocale = "id-ID",
-  searchable = true, sortable = true, pageSize = 10,
+  searchable = true, sortable = true, pageSize: rawPageSize = 10,
   emptyLabel = "No data", searchPlaceholder = "Search...", className = "",
 }) {
+  const pageSize = Math.min(Math.max(rawPageSize, 5), 50);
   const [searchQuery,   setSearchQuery]   = useState("");
   const [sortField,     setSortField]     = useState(null);
   const [sortDirection, setSortDirection] = useState("asc");

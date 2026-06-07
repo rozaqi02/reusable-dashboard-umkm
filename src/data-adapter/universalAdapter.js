@@ -1,17 +1,4 @@
-/**
- * universalAdapter — Adapter generik untuk SEMUA domain transaksional.
- *
- * Mengubah data kanonik dari universalSupabaseSource menjadi struktur
- * { stats, charts, table } yang dipahami ReusableDashboardView.
- *
- * Data kanonik per baris (lihat universalSupabaseSource.normalize):
- *   { id, created_at, status, total_idr, item, customer_name, audience }
- *
- * Konsep status:
- *   - confirmedValue : nilai status yang dihitung sebagai "berhasil" (mis. "confirmed", "paid", "selesai").
- *   - pendingValue   : nilai status yang dihitung sebagai "menunggu" (mis. "pending", "unpaid").
- * Keduanya dibandingkan case-insensitive.
- */
+
 
 import { toNumber, buildDayBuckets, sortMapEntries } from "../utils/adapterHelpers.js";
 
