@@ -156,8 +156,8 @@ Modul menyediakan **3 preset siap pakai** untuk domain bisnis yang berbeda:
 
 > *Preset **Dummy UMKM** menyediakan widget config (`dummyUmkmWidgetConfig`) dan
 > adapter (`adaptDummyUmkmData`), tetapi **tidak** menyertakan data source siap pakai.
-> Data source-nya ditulis manual — lihat contoh di
-> `examples/dummy-umkm-example/DummyUmkmDashboard.jsx` (repo GitHub).
+> Data source-nya ditulis manual — lihat contoh kode di
+> [Bab 7 — Studi Kasus Laundry](#72-studi-kasus-aplikasi-laundry-dari-nol).
 > Ini sengaja dijadikan **template** untuk kamu yang ingin membuat domain baru
 > (lihat [Bab 7](#7-cara-membuat-adapter-untuk-domain-bisnis-baru)).
 
@@ -239,12 +239,11 @@ ALTER PUBLICATION supabase_realtime ADD TABLE public.customers;
 
 **C. Isi data contoh** (opsional, untuk testing):
 
-File seed data lengkap tersedia di repo GitHub:
-`examples/toko-sepatu-example/seed-data.sql`.
+File seed data untuk Toko Sepatu tersedia di `supabase-setup.sql` di dalam
+project `toko-sepatu-app`.
 
 > Catatan: folder `examples/` **tidak ikut** saat `npm install` (paket npm hanya
-> berisi `dist/`). Untuk mengambil file SQL contoh, kloning repo GitHub atau
-> salin manual dari halaman repositori.
+> berisi `dist/`).
 
 **D. Aktifkan Realtime** di Supabase Dashboard:
 Database → Replication → centang tabel `orders`, `products`, `customers`.
