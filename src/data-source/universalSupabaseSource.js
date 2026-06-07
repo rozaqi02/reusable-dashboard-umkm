@@ -51,7 +51,7 @@ export function createUniversalSource(supabase, { table, columns = {} } = {}) {
 
       const recentQuery = baseQuery()
         .order(map.date, { ascending: false })
-        .limit(10);
+        .limit(50);
       if (audience && map.audience) recentQuery.eq(map.audience, audience);
       if (statusScope && statusScope !== "all" && map.status) {
         recentQuery.eq(map.status, statusScope);

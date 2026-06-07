@@ -37,7 +37,7 @@ export function createTokoSepatuSupabaseSource(supabase) {
         .gte("created_at", fromISO)
         .lte("created_at", toISO)
         .order("created_at", { ascending: false })
-        .limit(10);
+        .limit(50);
 
       if (statusScope && statusScope !== "all") {
         recentQuery.eq("status", statusScope);

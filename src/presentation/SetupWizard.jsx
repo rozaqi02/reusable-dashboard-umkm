@@ -72,7 +72,7 @@ export function createMyDashboardSource(supabase) {
         .gte("${colDate}", fromISO)
         .lte("${colDate}", toISO)
         .order("${colDate}", { ascending: false })
-        .limit(10);
+        .limit(50);
 
       if (statusScope && statusScope !== "all") {
         recentQ.eq("${colStatus}", statusScope);
@@ -441,10 +441,10 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
   const canGen   = selectedTable.trim() && colDate && colStatus && colTotal;
 
   const TAB_INFO = {
-    dashboard:   { label: "Dashboard.jsx",          path: "src/pages/admin/Dashboard.jsx" },
+    widgetConfig:{ label: "myDashboardConfig.js",   path: "src/config/myDashboardConfig.js" },
     dataSource:  { label: "myDashboardSource.js",   path: "src/datasources/myDashboardSource.js" },
     adapter:     { label: "myDashboardAdapter.js",  path: "src/adapters/myDashboardAdapter.js" },
-    widgetConfig:{ label: "myDashboardConfig.js",   path: "src/config/myDashboardConfig.js" },
+    dashboard:   { label: "Dashboard.jsx",          path: "src/pages/admin/Dashboard.jsx" },
   };
 
   
@@ -921,6 +921,10 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
                     <span style={{ color:"var(--rdb-blue-500)", fontWeight:700, minWidth:18 }}>6.</span>
                     <span className="rdb-body">Restart dev server (<code className="rdb-wizard-code-inline">npm start</code>) → buka halaman dashboard → selesai!</span>
                   </div>
+                </div>
+
+                <div className="rdb-wizard-tip" style={{ marginBottom: 12, backgroundColor: "rgba(239, 68, 68, 0.05)", borderColor: "rgba(239, 68, 68, 0.2)", color: "var(--rdb-text)" }}>
+                  <strong>Penting:</strong> Sesuaikan path impor <code>supabaseClient</code> pada file <code>Dashboard.jsx</code> (misal: <code>../../lib/supabaseClient</code>) berdasarkan lokasi berkas di dalam proyek Anda agar tidak terjadi error.
                 </div>
 
                 

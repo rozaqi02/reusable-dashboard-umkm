@@ -31,6 +31,9 @@ CSS sudah terbundle — tidak perlu konfigurasi Tailwind.
 
 ## 0. Cara Tercepat — `<AutoDashboard>` (Plug & Play)
 
+> ⚠️ **PENTING (BACA INI DULU):**
+> 1. Jangan lupa untuk meng-import file CSS modul di file main/global CSS proyek client agar tampilan tidak pecah (lihat [Bab 1](#1-instalasi)).
+
 Kalau kamu hanya ingin dashboard jadi **tanpa menulis file config apa pun**, pakai
 komponen `<AutoDashboard>`.
 
