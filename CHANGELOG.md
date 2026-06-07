@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.2.1] - 2026-06-07
+
+### Fixed
+
+1. Tambahkan `"./dist/index.css": "./dist/index.css"` ke field `exports` di `package.json` — Vite (dan bundler modern yang menghormati `exports` field) sebelumnya memunculkan error `Missing "./dist/index.css" specifier` saat consumer mencoba `@import "@rozaqi02/reusable-dashboard/dist/index.css"`.
+2. Ubah `sideEffects: false` menjadi `sideEffects: ["./dist/index.css"]` agar CSS tidak di-tree-shake oleh bundler.
+
 ## [1.2.0] - 2026-06-06
 
 ### Added

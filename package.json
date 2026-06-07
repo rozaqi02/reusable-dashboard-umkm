@@ -1,6 +1,6 @@
 {
   "name": "@rozaqi02/reusable-dashboard",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Reusable dashboard module for admin web apps (UMKM).",
   "type": "module",
   "private": false,
@@ -12,7 +12,8 @@
     ".": {
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
-    }
+    },
+    "./dist/index.css": "./dist/index.css"
   },
   "files": [
     "dist",
@@ -20,7 +21,7 @@
     "LICENSE",
     "CHANGELOG.md"
   ],
-  "sideEffects": false,
+  "sideEffects": ["./dist/index.css"],
   "publishConfig": {
     "access": "public"
   },
