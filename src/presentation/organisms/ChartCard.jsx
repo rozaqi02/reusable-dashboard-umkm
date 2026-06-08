@@ -34,8 +34,9 @@ export default function ChartCard({
   widget,
   labels,
   loading,
-  filters,
+  filters = {},
   chartData,
+  onFilterChange,
   className = "",
 }) {
   const content = (() => {
@@ -57,11 +58,27 @@ export default function ChartCard({
     return <div className="rdb-muted">Unsupported chart type.</div>;
   })();
 
+  const actions = widget.type === "topPackagesBar" && onFilterChange ? (
+    <div className="rdb-filter-sort" style={{ display: "flex", gap: 4, alignItems: "center" }}>
+      <select className="rdb-select rdb-select-sm" style={{ width: "auto" }} value={filters.sortPkgBy || "bookings"}
+        onChange={e => onFilterChange("sortPkgBy", e.target.value)}>
+        <option value="bookings">{labels.sortBookings}</option>
+        <option value="revenue">{labels.sortRevenue}</option>
+      </select>
+      <select className="rdb-select rdb-select-sm" style={{ width: "auto" }} value={filters.sortPkgDir || "desc"}
+        onChange={e => onFilterChange("sortPkgDir", e.target.value)}>
+        <option value="desc">{labels.sortDesc}</option>
+        <option value="asc">{labels.sortAsc}</option>
+      </select>
+    </div>
+  ) : null;
+
   return (
     <div className={`rdb-card rdb-chart-card ${className}`}>
       <ChartHeader
         title={labels[widget.label] || widget.label}
         icon={widget.icon}
+        actions={actions}
       />
       {content}
     </div>
@@ -193,6 +210,6 @@ ChartCard.propTypes = {
   filters: PropTypes.object,
   
   chartData: PropTypes.object,
-  
+  onFilterChange: PropTypes.func,
   className: PropTypes.string,
 };

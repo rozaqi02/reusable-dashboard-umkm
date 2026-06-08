@@ -6,8 +6,6 @@ import DateRangeFilter from "../molecules/DateRangeFilter.jsx";
 const STATUS_OPTIONS  = ["confirmed", "pending", "all"];
 const AUDIENCE_OPTIONS = ["", "domestic", "foreign"];
 const DAY_PRESETS     = [7, 30, 90, 0];
-const SORT_BY_OPTIONS = ["bookings", "revenue"];
-const SORT_DIR_OPTIONS = ["desc", "asc"];
 
 export default function FilterPanel({ filters, labels, onFilterChange, onResetFilters, className = "" }) {
   return (
@@ -62,21 +60,6 @@ export default function FilterPanel({ filters, labels, onFilterChange, onResetFi
       
       <div className="rdb-filter-actions">
         <Button variant="secondary" size="sm" onClick={onResetFilters}>{labels.reset}</Button>
-        <div className="rdb-filter-sort">
-          <span className="rdb-caption">{labels.topSort}:</span>
-          <select className="rdb-select" style={{ width: "auto" }} value={filters.sortPkgBy}
-            onChange={e => onFilterChange("sortPkgBy", e.target.value)}>
-            {SORT_BY_OPTIONS.map(s => (
-              <option key={s} value={s}>{s === "bookings" ? labels.sortBookings : labels.sortRevenue}</option>
-            ))}
-          </select>
-          <select className="rdb-select" style={{ width: "auto" }} value={filters.sortPkgDir}
-            onChange={e => onFilterChange("sortPkgDir", e.target.value)}>
-            {SORT_DIR_OPTIONS.map(d => (
-              <option key={d} value={d}>{d === "desc" ? labels.sortDesc : labels.sortAsc}</option>
-            ))}
-          </select>
-        </div>
       </div>
     </div>
   );

@@ -140,7 +140,8 @@ export function ReusableDashboardView({
         <div className="rdb-charts-grid">
           {config.widgets.charts.map(widget => (
             <ChartCard key={widget.id} widget={widget} labels={labels ?? {}}
-              loading={loading} filters={filters ?? {}} chartData={data?.charts ?? {}} />
+              loading={loading} filters={filters ?? {}} chartData={data?.charts ?? {}}
+              onFilterChange={onFilterChange} />
           ))}
         </div>
 

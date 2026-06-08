@@ -2,7 +2,17 @@
 
 All notable changes to this project are documented in this file.
 
-## [1.3.0] - 2026-06-07
+## [1.3.2] - 2026-06-08
+
+### Added
+
+1. **Pemisahan Filter Global & Lokal** — Kontrol pengurutan grafik item teratas ("Urutkan item") dipindahkan dari panel filter global (`FilterPanel`) ke dalam komponen grafik terkait (`ChartCard` tipe `topPackagesBar`) sebagai filter lokal. Filter global kini hanya berfokus pada filter data secara umum (status, segmen, rentang tanggal).
+
+### Fixed
+
+1. `ChartCard` kini menerima prop `onFilterChange` untuk menangani aksi filter/pengurutan lokal secara dinamis.
+
+## [1.3.1] - 2026-06-07
 
 ### Added
 
