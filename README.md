@@ -4,7 +4,7 @@ Modul dashboard admin reusable untuk aplikasi UMKM berbasis React + Supabase.
 Mendukung berbagai domain bisnis (travel, toko online, UMKM generik) tanpa menulis ulang komponen.
 CSS sudah terbundle — tidak perlu konfigurasi Tailwind.
 
-[![version](https://img.shields.io/badge/version-1.2.1-blue)](./CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.3.3-blue)](./CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![npm](https://img.shields.io/badge/npm-%40rozaqi02%2Freusable--dashboard-red)](https://www.npmjs.com/package/@rozaqi02/reusable-dashboard)
 
@@ -82,6 +82,11 @@ Jangan lupa import CSS-nya sekali saja (lihat [Bab 1](#1-instalasi)).
 
 ### Fitur Tambahan: Paginasi Fleksibel (v1.3.0+)
 Tabel transaksi pada dashboard kini dilengkapi selector baris (**5 / 10 / 25 / 50** baris per halaman) di pojok kanan atas tabel. Pilihan pengguna akan disimpan otomatis di `localStorage` (`rdb_table_page_size`).
+
+### Filter Global & Lokal (v1.3.2+)
+Untuk memberikan kejelasan interaksi pengguna, filter dibagi menjadi dua kategori:
+1. **Filter Global** (di panel atas): Memfilter data transaksi keseluruhan berdasarkan status transaksi, segmen pelanggan (audiens), dan rentang tanggal.
+2. **Filter Lokal** (di pojok kanan atas grafik "Item Teratas"): Mengatur pengurutan data grafik teratas secara lokal (berdasarkan Jumlah/Nilai, Naik/Turun).
 
 ### Props `<AutoDashboard>`
 

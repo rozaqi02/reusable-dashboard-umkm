@@ -43,6 +43,7 @@
     "recharts": "^2.0.0 || ^3.0.0"
   },
   "dependencies": {
+    "@rozaqi02/reusable-dashboard": "^1.3.3",
     "lucide-react": "^0.300.0 || ^0.400.0"
   },
   "peerDependenciesMeta": {
