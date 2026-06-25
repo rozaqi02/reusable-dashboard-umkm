@@ -1,5 +1,5 @@
 
-export function createUniversalSource(supabase, { table, columns = {} } = {}) {
+export function createUniversalSource(supabase, { table, columns = {}, confirmedValue = "confirmed", pendingValue = "pending" } = {}) {
   if (!supabase) {
     throw new Error("createUniversalSource: prop 'supabase' wajib diisi.");
   }
@@ -53,8 +53,15 @@ export function createUniversalSource(supabase, { table, columns = {} } = {}) {
         .order(map.date, { ascending: false })
         .limit(50);
       if (audience && map.audience) recentQuery.eq(map.audience, audience);
-      if (statusScope && statusScope !== "all" && map.status) {
-        recentQuery.eq(map.status, statusScope);
+      let dbStatusScope = statusScope;
+      if (statusScope === "confirmed") {
+        dbStatusScope = confirmedValue;
+      } else if (statusScope === "pending") {
+        dbStatusScope = pendingValue;
+      }
+
+      if (dbStatusScope && dbStatusScope !== "all" && map.status) {
+        recentQuery.eq(map.status, dbStatusScope);
       }
 
       const [bookingsRes, recentRes] = await Promise.all([

@@ -23,7 +23,7 @@ export function useRealtimeUpdate({ dataSource, onUpdate, debounceMs = 350 }) {
       unsubscribe?.();
     };
     
-  }, [dataSource, debounceMs]);
+  }, [dataSource, debounceMs, onUpdate]);
   
   
   

@@ -16,8 +16,19 @@ function detectPreset(tables) {
 }
 
 
-const SQL_GRANT_SCHEMA = `GRANT SELECT ON information_schema.tables  TO anon;
-GRANT SELECT ON information_schema.columns TO anon;`;
+const SQL_GRANT_SCHEMA = `-- Jalankan SQL ini di SQL Editor Supabase untuk mengizinkan Wizard membaca tabel & kolom:
+CREATE OR REPLACE VIEW public.rdb_tables AS
+  SELECT table_name 
+  FROM information_schema.tables 
+  WHERE table_schema = 'public';
+
+CREATE OR REPLACE VIEW public.rdb_columns AS
+  SELECT table_name, column_name, data_type, ordinal_position
+  FROM information_schema.columns 
+  WHERE table_schema = 'public';
+
+GRANT SELECT ON public.rdb_tables TO anon;
+GRANT SELECT ON public.rdb_columns TO anon;`;
 
 const sqlRls = (tbl) =>
 `-- Pilih salah satu sesuai kebutuhan (jalankan di Supabase SQL Editor):
@@ -45,9 +56,10 @@ function generateCode({ tableName, colDate, colStatus, colTotal,
   const pending   = pendingValue   || "pending";
   const custCol   = colCustomer    || "customer_name";
   const itemCol   = colItem        || "-";
-  const totalCol  = colTotal       || "total";
+  const totalCol  = colTotal       || "";
 
-  const cols = ["id", colDate, colStatus, totalCol,
+  const cols = ["id", colDate, colStatus,
+    ...(totalCol ? [totalCol] : []),
     ...(custCol !== "customer_name" ? [custCol] : ["customer_name"]),
     ...(itemCol !== "-" ? [itemCol] : []),
   ].filter(Boolean).join(", ");
@@ -75,7 +87,8 @@ export function createMyDashboardSource(supabase) {
         .limit(50);
 
       if (statusScope && statusScope !== "all") {
-        recentQ.eq("${colStatus}", statusScope);
+        const dbStatus = statusScope === "confirmed" ? "${confirmed}" : statusScope === "pending" ? "${pending}" : statusScope;
+        recentQ.eq("${colStatus}", dbStatus);
       }
 
       const [all, recent] = await Promise.all([allQ, recentQ]);
@@ -121,7 +134,7 @@ export function adaptMyDashboardData({ raw, range, dateLocale, labels }) {
 
   (raw.bookings || []).forEach(row => {
     const st  = String(row["${colStatus}"] || "").toLowerCase();
-    const amt = toNumber(row["${totalCol}"]);
+    const amt = ${totalCol ? `toNumber(row["${totalCol}"])` : "0"};
     const dk  = String(row["${colDate}"] || "").slice(0, 10);
 
     statusMap.set(st, (statusMap.get(st) || 0) + 1);
@@ -156,7 +169,7 @@ export function adaptMyDashboardData({ raw, range, dateLocale, labels }) {
         customerName:  row["${custCol}"] || "-",
         packageName:   ${itemCol !== "-" ? `row["${itemCol}"] || "-"` : '"-"'},
         audienceLabel: "-",
-        totalIDR:      toNumber(row["${totalCol}"]),
+        totalIDR:      ${totalCol ? `toNumber(row["${totalCol}"])` : "0"},
         status:        String(row["${colStatus}"] || "").toLowerCase(),
         statusLabel:   labels?.formatStatusLabel?.(row["${colStatus}"]) || row["${colStatus}"] || "-",
       })),
@@ -192,8 +205,8 @@ export const myDashboardConfig = {
       columns: [
         { id:"date",     label:"date",     accessor:"createdAt",  type:"date"     },
         { id:"customer", label:"customer", accessor:"customerName"                },${itemCol !== "-" ? `
-        { id:"item",     label:"package",  accessor:"packageName"                  },` : ""}
-        { id:"total",    label:"total",    accessor:"totalIDR",   type:"currency" },
+         { id:"item",     label:"package",  accessor:"packageName"                  },` : ""}${totalCol ? `
+         { id:"total",     label:"total",    accessor:"totalIDR",   type:"currency" },` : ""}
         { id:"status",   label:"status",   accessor:"statusLabel",
           type:"statusBadge", statusAccessor:"status"                             },
       ],
@@ -301,7 +314,13 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
     if (!supabase) { setDetecting(false); setDetectionDone(true); return; }
     (async () => {
       try {
-        
+        // 0. Coba query view rdb_tables pembantu jika sudah di-grant
+        const { data: d0, error: e0 } = await supabase
+          .from("rdb_tables").select("table_name")
+          .order("table_name");
+        if (!e0 && d0?.length) { setTables(d0.map(r=>r.table_name)); setSupabaseOk(true); return; }
+
+        // 1. Coba query langsung information_schema.tables (jika diizinkan di DB)
         const { data: d1, error: e1 } = await supabase
           .from("information_schema.tables").select("table_name")
           .eq("table_schema","public").eq("table_type","BASE TABLE").order("table_name");
@@ -357,12 +376,22 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
     try {
       let cols = null;
 
-      
-      const { data: ca, error: ea } = await supabase
-        .from("information_schema.columns")
+      // 0. Coba query view rdb_columns pembantu jika sudah di-grant
+      const { data: c0, error: e0 } = await supabase
+        .from("rdb_columns")
         .select("column_name, data_type")
-        .eq("table_schema","public").eq("table_name",tbl).order("ordinal_position");
-      if (!ea && ca?.length) cols = ca;
+        .eq("table_name", tbl)
+        .order("ordinal_position");
+      if (!e0 && c0?.length) cols = c0;
+
+      // 1. Coba query langsung information_schema.columns (jika diizinkan di DB)
+      if (!cols) {
+        const { data: ca, error: ea } = await supabase
+          .from("information_schema.columns")
+          .select("column_name, data_type")
+          .eq("table_schema","public").eq("table_name",tbl).order("ordinal_position");
+        if (!ea && ca?.length) cols = ca;
+      }
 
       
       if (!cols) {
@@ -418,7 +447,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
   function handleDismiss() { setDismissed(true); onDismiss?.(); }
 
   function handleGenerate() {
-    if (!selectedTable || !colDate || !colStatus || !colTotal) return;
+    if (!selectedTable || !colDate || !colStatus) return;
     setGeneratedCode(generateCode({
       tableName: selectedTable.trim(),
       colDate, colStatus, colTotal,
@@ -438,7 +467,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
   const colNames = tblCols.map(c => c.column_name);
   const sample   = selectedTable ? (sampleData[selectedTable] || []) : [];
   const stVals   = selectedTable && colStatus ? (statusValues[selectedTable]?.[colStatus] || []) : [];
-  const canGen   = selectedTable.trim() && colDate && colStatus && colTotal;
+  const canGen   = selectedTable.trim() && colDate && colStatus;
 
   const TAB_INFO = {
     widgetConfig:{ label: "myDashboardConfig.js",   path: "src/config/myDashboardConfig.js" },
@@ -779,15 +808,11 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
                         <span key={c} className="rdb-wizard-chip" style={{ cursor:"default" }}>{c}</span>
                       ))}
                     </div>
-                  </div>
-                )}
-
-                
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
+                     <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12, marginBottom:16 }}>
                   {[
                     { label:"Kolom Tanggal *",          hint:"Tipe timestamp/date", val:colDate,     set:setColDate,     ph:"created_at" },
                     { label:"Kolom Status *",            hint:"Berisi nilai selesai/pending", val:colStatus,   set:setColStatus,   ph:"status" },
-                    { label:"Kolom Total (uang) *",      hint:"Integer Rupiah", val:colTotal,    set:setColTotal,    ph:"total_amount" },
+                    { label:"Kolom Total (uang)",        hint:"Opsional (Rupiah)", val:colTotal,    set:setColTotal,    ph:"total_amount (opsional)" },
                     { label:"Kolom Nama Pelanggan",      hint:"Opsional", val:colCustomer, set:setColCustomer, ph:"customer_name (opsional)" },
                     { label:"Kolom Nama Item / Layanan", hint:"Opsional", val:colItem,     set:setColItem,     ph:"product_name (opsional)" },
                   ].map(({ label, hint, val, set, ph }) => (
@@ -805,6 +830,8 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
                     </div>
                   ))}
                 </div>
+                  </div>
+                )}
 
                 
                 <div className="rdb-wizard-flow" style={{ marginBottom:16 }}>
@@ -855,7 +882,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
                 </div>
 
                 
-                {sample.length > 0 && colDate && colStatus && colTotal && (
+                {sample.length > 0 && colDate && colStatus && (
                   <div style={{ marginBottom:16 }}>
                     <div className="rdb-caption" style={{ fontWeight:600, marginBottom:4 }}>
                       Preview data nyata sesuai mapping kamu:
@@ -869,7 +896,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
 
                 {!canGen && (
                   <div className="rdb-error-banner" style={{ marginBottom:12 }}>
-                    Isi Kolom Tanggal, Status, dan Total untuk melanjutkan.
+                    Isi Kolom Tanggal dan Status untuk melanjutkan.
                   </div>
                 )}
 

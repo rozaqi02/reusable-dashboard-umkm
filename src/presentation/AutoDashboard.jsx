@@ -120,8 +120,13 @@ export function AutoDashboard({
 
   const dataSource = React.useMemo(() => {
     if (!isConfigured) return null;
-    return createUniversalSource(supabase, { table: activeTable, columns: activeColumns });
-  }, [isConfigured, supabase, activeTable, activeColumns]);
+    return createUniversalSource(supabase, {
+      table: activeTable,
+      columns: activeColumns,
+      confirmedValue: activeConfirmedValue,
+      pendingValue: activePendingValue,
+    });
+  }, [isConfigured, supabase, activeTable, activeColumns, activeConfirmedValue, activePendingValue]);
 
   const adapter = React.useMemo(
     () => (args) =>

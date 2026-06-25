@@ -23,3 +23,11 @@ laporan/extracted_clean.txt
 # OS files
 Thumbs.db
 desktop.ini
+~WRL*.tmp
+~$*.docx
+
+scripts/
+
+playground/
+
+tests/integration/

@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.4] - 2026-06-23
+
+### Fixed
+
+1. **Unclosed `<div>` di SetupWizard** — Tag penutup `</div>` dan `)}` yang hilang pada blok `rdb-wizard-supabase-reader` menyebabkan error build.
+2. **Template literal terekscape** — `\${...}` yang tidak sengaja terekscape di SetupWizard diperbaiki menjadi `${...}` agar kode yang di-generate valid.
+3. **Self-dependency dihapus** — `@rozaqi02/reusable-dashboard` di `dependencies` package.json (merujuk ke dirinya sendiri) dihapus.
+4. **`onUpdate` dependency array** — `onUpdate` ditambahkan ke dependency array `useEffect` di `useRealtimeUpdate` untuk mencegah stale closure.
+5. **Missing `Settings` icon** — Ikon `Settings` ditambahkan ke `ICON_REGISTRY` di komponen `Icon` agar tombol Wizard tidak fallback ke `BarChart3`.
+
 ## [1.3.3] - 2026-06-09
 
 ### Added
