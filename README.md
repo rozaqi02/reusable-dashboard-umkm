@@ -3,7 +3,7 @@
 Modul dashboard admin reusable untuk aplikasi UMKM berbasis React + Supabase.
 Mendukung berbagai domain bisnis (travel, retail, jasa laundry) secara plug-and-play tanpa menulis ulang komponen presentasi. CSS sudah ter-bundle — tidak memerlukan konfigurasi Tailwind CSS tambahan.
 
-[![version](https://img.shields.io/badge/version-1.3.5-blue)](./CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.3.6-blue)](./CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![npm](https://img.shields.io/badge/npm-%40rozaqi02%2Freusable--dashboard-red)](https://www.npmjs.com/package/@rozaqi02/reusable-dashboard)
 
@@ -428,14 +428,14 @@ npm test
 npm run build
 ```
 
-### Langkah Rilis Versi Baru ke NPM (v1.3.5)
+### Langkah Rilis Versi Baru ke NPM (v1.3.6)
 1. Pastikan Anda sudah login ke registry npm:
    ```bash
    npm login
    ```
 2. Jalankan perintah kenaikan versi dan rilis:
    ```bash
-   npm version patch  # Menaikkan versi patch, misal: 1.3.4 -> 1.3.5
+   npm version patch  # Menaikkan versi patch, misal: 1.3.5 -> 1.3.6
    npm publish        # Masukkan kode OTP 2FA saat diminta terminal
    ```
 
