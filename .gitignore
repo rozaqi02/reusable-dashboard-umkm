@@ -31,3 +31,6 @@ scripts/
 playground/
 
 tests/integration/
+
+# Test artifacts
+test_mermaid_ink.png
