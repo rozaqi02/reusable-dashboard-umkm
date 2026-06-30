@@ -1,15 +1,17 @@
 /**
- * Reusability Testing — RT-01, RT-02, RT-03
- * Membuktikan bahwa komponen inti modul dapat digunakan pada dua
- * aplikasi dengan domain berbeda tanpa mengubah kode komponen.
+ * Reusability Testing — RT-01 s.d. RT-07
+ * Membuktikan bahwa komponen inti modul dapat digunakan pada tiga
+ * aplikasi dengan domain berbeda (Cidika Travel, StepUp Shoes,
+ * Laundry App) tanpa mengubah kode komponen.
  */
 import React from "react";
 import { render, screen } from "@testing-library/react";
 import StatCard from "../../src/presentation/molecules/StatCard.jsx";
-import DataTable from "../../src/presentation/organisms/DataTable.jsx";
 import ChartCard from "../../src/presentation/organisms/ChartCard.jsx";
+import DataTable from "../../src/presentation/organisms/DataTable.jsx";
+import FilterPanel from "../../src/presentation/organisms/FilterPanel.jsx";
+import { SetupWizard } from "../../src/presentation/SetupWizard.jsx";
 
-// Mock recharts
 jest.mock("recharts", () => ({
   ResponsiveContainer: ({ children }) => <div>{children}</div>,
   AreaChart: ({ children }) => <div data-testid="area-chart">{children}</div>,
@@ -26,139 +28,201 @@ jest.mock("recharts", () => ({
   Legend: () => null,
 }));
 
-// ─── Konfigurasi Aplikasi A: Cidika Travel ────────────────────────────────
-const APP_A_STAT_CONFIG = {
-  label: "Total Booking",
-  icon: "TrendingUp",
-  format: "number",
+const chartLabels = {
+  dailyTrends: "Daily Trends",
+  statusDistribution: "Status Distribution",
+  topPackages: "Top Items",
+  revenueMetric: "Revenue",
+  bookingsMetric: "Bookings",
+  confirmedBookingMetric: "Confirmed",
+  confirmedRevenueMetric: "Revenue",
+  pendingMetric: "Pending",
 };
 
-const APP_A_TABLE_COLUMNS = [
-  { id: "date", label: "Date", accessor: "createdAt", type: "date" },
-  { id: "customer", label: "Customer", accessor: "customerName" },
-  { id: "total", label: "Total", accessor: "totalIDR", type: "currency" },
-];
-
-const APP_A_TABLE_DATA = [
-  { id: "b1", createdAt: "2026-01-15", customerName: "Budi", totalIDR: 500000 },
-  { id: "b2", createdAt: "2026-01-16", customerName: "Siti", totalIDR: 750000 },
-];
-
-// ─── Konfigurasi Aplikasi B: Dummy UMKM (Toko Online) ─────────────────────
-const APP_B_STAT_CONFIG = {
-  label: "Total Order",
-  icon: "DollarSign",
-  format: "number",
+const emptyChartData = {
+  dailyTrends: [],
+  statusDistribution: [],
+  audienceDistribution: [],
+  topPackages: [],
 };
 
-const APP_B_TABLE_COLUMNS = [
-  { id: "date", label: "Tanggal", accessor: "orderDate", type: "date" },
-  { id: "product", label: "Produk", accessor: "productName" },
-  { id: "qty", label: "Qty", accessor: "quantity" },
-  { id: "total", label: "Subtotal", accessor: "subtotal", type: "currency" },
-];
+// ─── Domain A: Cidika Travel ─────────────────────────────────
+const DOMAIN_A = {
+  name: "Cidika Travel",
+  stat: { label: "Total Booking", icon: "TrendingUp", format: "number" },
+  chartLabel: "Tren Booking Harian",
+  tableColumns: [
+    { id: "date", label: "Tanggal", accessor: "createdAt", type: "date" },
+    { id: "customer", label: "Pelanggan", accessor: "customerName" },
+    { id: "total", label: "Total", accessor: "totalIDR", type: "currency" },
+  ],
+  tableData: [
+    { id: "b1", createdAt: "2026-01-15", customerName: "Budi Santoso", totalIDR: 500000 },
+    { id: "b2", createdAt: "2026-01-16", customerName: "Siti Rahayu", totalIDR: 750000 },
+  ],
+  filters: { statusScope: "confirmed", audience: "", daysPreset: 30, includePendingOverlay: false },
+  filterLabels: {
+    confirmedOnly: "Hanya Dikonfirmasi", pendingOnly: "Hanya Menunggu",
+    allStatus: "Semua Status", showPendingOverlay: "Tampilkan overlay",
+    allAudience: "Semua Segmen", audienceDomestic: "Domestik",
+    audienceForeign: "Asing", customDate: "Custom", reset: "Reset",
+    dayLabel: (n) => `${n} hari`,
+  },
+  wizardIssues: ["Prop 'config' (widgetConfig) belum diisi."],
+};
 
-const APP_B_TABLE_DATA = [
-  { id: "o1", orderDate: "2026-01-20", productName: "Kopi Arabica 250g", quantity: 2, subtotal: 120000 },
-  { id: "o2", orderDate: "2026-01-21", productName: "Teh Hijau 100g", quantity: 5, subtotal: 75000 },
-];
+// ─── Domain B: StepUp Shoes (Retail) ─────────────────────────
+const DOMAIN_B = {
+  name: "StepUp Shoes",
+  stat: { label: "Total Order", icon: "DollarSign", format: "number" },
+  chartLabel: "Tren Pesanan Harian",
+  tableColumns: [
+    { id: "date", label: "Tanggal", accessor: "createdAt", type: "date" },
+    { id: "customer", label: "Pelanggan", accessor: "customerName" },
+    { id: "product", label: "Produk", accessor: "productName" },
+    { id: "total", label: "Total", accessor: "totalIDR", type: "currency" },
+  ],
+  tableData: [
+    { id: "o1", createdAt: "2026-01-20", customerName: "Andi Pratama", productName: "Old Skool", totalIDR: 1798000 },
+    { id: "o2", createdAt: "2026-01-21", customerName: "Dewi Lestari", productName: "Gel-Kayano 30", totalIDR: 6597000 },
+  ],
+  filters: { statusScope: "all", audience: "", daysPreset: 30, includePendingOverlay: false },
+  filterLabels: {
+    confirmedOnly: "Confirmed Only", pendingOnly: "Pending Only",
+    allStatus: "All Status", showPendingOverlay: "Show pending",
+    allAudience: "All Audience", audienceDomestic: "Domestic",
+    audienceForeign: "Foreign", customDate: "Custom", reset: "Reset",
+    dayLabel: (n) => `${n} days`,
+  },
+  wizardIssues: ["Prop 'table' belum diisi (nama tabel sumber data)."],
+};
 
-// ─── Tests ─────────────────────────────────────────────────────────────────
-describe("RT-01: StatCard — Reusability pada domain berbeda", () => {
-  test("Aplikasi A: menampilkan total booking Cidika Travel", () => {
-    render(
-      <StatCard
-        label={APP_A_STAT_CONFIG.label}
-        value={42}
-        icon={APP_A_STAT_CONFIG.icon}
-        format={APP_A_STAT_CONFIG.format}
-      />
-    );
-    expect(screen.getByText("Total Booking")).toBeTruthy();
-    expect(screen.getByText("42")).toBeTruthy();
-  });
+// ─── Domain C: Laundry App ───────────────────────────────────
+const DOMAIN_C = {
+  name: "Laundry App",
+  stat: { label: "Total Pesanan", icon: "ShoppingBag", format: "number" },
+  chartLabel: "Tren Cucian Harian",
+  tableColumns: [
+    { id: "date", label: "Tanggal", accessor: "createdAt", type: "date" },
+    { id: "customer", label: "Pelanggan", accessor: "customerName" },
+    { id: "service", label: "Layanan", accessor: "serviceName" },
+    { id: "total", label: "Total", accessor: "totalIDR", type: "currency" },
+  ],
+  tableData: [
+    { id: "l1", createdAt: "2026-01-22", customerName: "Pak Joko", serviceName: "Cuci Kering", totalIDR: 15000 },
+    { id: "l2", createdAt: "2026-01-23", customerName: "Bu Nita", serviceName: "Cuci Setrika", totalIDR: 25000 },
+  ],
+  filters: { statusScope: "confirmed", audience: "", daysPreset: 7, includePendingOverlay: false },
+  filterLabels: {
+    confirmedOnly: "Selesai Only", pendingOnly: "Proses Only",
+    allStatus: "Semua Status", showPendingOverlay: "Tampilkan proses",
+    allAudience: "Semua", audienceDomestic: "Domestik",
+    audienceForeign: "Asing", customDate: "Custom", reset: "Reset",
+    dayLabel: (n) => `${n} hari`,
+  },
+  wizardIssues: ["Prop 'columns.date' belum diisi (kolom timestamp)."],
+};
 
-  test("Aplikasi B: menampilkan total order UMKM — tanpa ubah komponen", () => {
-    render(
-      <StatCard
-        label={APP_B_STAT_CONFIG.label}
-        value={128}
-        icon={APP_B_STAT_CONFIG.icon}
-        format={APP_B_STAT_CONFIG.format}
-      />
-    );
-    expect(screen.getByText("Total Order")).toBeTruthy();
-    expect(screen.getByText("128")).toBeTruthy();
+const DOMAINS = [DOMAIN_A, DOMAIN_B, DOMAIN_C];
+const noop = () => {};
+
+// ─── RT-01: StatCard ─────────────────────────────────────────
+describe("RT-01: StatCard — Reusability pada 3 domain berbeda", () => {
+  DOMAINS.forEach((d) => {
+    test(`${d.name}: menampilkan "${d.stat.label}"`, () => {
+      render(<StatCard label={d.stat.label} value={42} icon={d.stat.icon} format={d.stat.format} />);
+      expect(screen.getByText(d.stat.label)).toBeTruthy();
+      expect(screen.getByText("42")).toBeTruthy();
+    });
   });
 });
 
-describe("RT-02: ChartCard — Reusability pada domain berbeda", () => {
-  const chartLabels = {
-    dailyTrends: "Daily Trends",
-    revenueMetric: "Revenue",
-    bookingsMetric: "Bookings",
-    confirmedBookingMetric: "Confirmed",
-    confirmedRevenueMetric: "Revenue",
-    pendingMetric: "Pending",
-  };
-
-  const emptyChartData = {
-    dailyTrends: [],
-    statusDistribution: [],
-    audienceDistribution: [],
-    topPackages: [],
-  };
-
-  test("Aplikasi A: tren booking harian Cidika Travel", () => {
-    const { container } = render(
-      <ChartCard
-        widget={{ id: "trendA", type: "dailyArea", label: "dailyTrends", icon: "BarChart3" }}
-        labels={chartLabels}
-        loading={false}
-        filters={{ includePendingOverlay: false, sortPkgBy: "bookings" }}
-        chartData={emptyChartData}
-      />
-    );
-    expect(container).toBeTruthy();
-  });
-
-  test("Aplikasi B: tren pendapatan UMKM — tanpa ubah komponen", () => {
-    const { container } = render(
-      <ChartCard
-        widget={{ id: "trendB", type: "dailyArea", label: "dailyTrends", icon: "BarChart3" }}
-        labels={{ ...chartLabels, dailyTrends: "Tren Pendapatan" }}
-        loading={false}
-        filters={{ includePendingOverlay: false, sortPkgBy: "revenue" }}
-        chartData={emptyChartData}
-      />
-    );
-    expect(container).toBeTruthy();
-    expect(screen.getByText("Tren Pendapatan")).toBeTruthy();
+// ─── RT-02: ChartCard (dailyArea) ────────────────────────────
+describe("RT-02: ChartCard (dailyArea) — Reusability pada 3 domain berbeda", () => {
+  DOMAINS.forEach((d) => {
+    test(`${d.name}: tren harian "${d.chartLabel}"`, () => {
+      const { container } = render(
+        <ChartCard
+          widget={{ id: "trend", type: "dailyArea", label: "dailyTrends", icon: "BarChart3" }}
+          labels={{ ...chartLabels, dailyTrends: d.chartLabel }}
+          loading={false}
+          filters={{ includePendingOverlay: false, sortPkgBy: "bookings" }}
+          chartData={emptyChartData}
+        />
+      );
+      expect(container).toBeTruthy();
+      expect(screen.getByText(d.chartLabel)).toBeTruthy();
+    });
   });
 });
 
-describe("RT-03: DataTable — Reusability pada domain berbeda", () => {
-  test("Aplikasi A: recent bookings Cidika Travel", () => {
-    render(
-      <DataTable
-        columns={APP_A_TABLE_COLUMNS}
-        data={APP_A_TABLE_DATA}
-        labels={{ Date: "Date", Customer: "Customer", Total: "Total" }}
-      />
-    );
-    expect(screen.getByText("Budi")).toBeTruthy();
-    expect(screen.getByText("Siti")).toBeTruthy();
+// ─── RT-03: ChartCard (statusPie) ────────────────────────────
+describe("RT-03: ChartCard (statusPie) — Reusability pada 3 domain berbeda", () => {
+  DOMAINS.forEach((d) => {
+    test(`${d.name}: distribusi status`, () => {
+      const { container } = render(
+        <ChartCard
+          widget={{ id: "status", type: "statusPie", label: "statusDistribution", icon: "PieChart" }}
+          labels={{ ...chartLabels, statusDistribution: `Status ${d.name}` }}
+          loading={false}
+          filters={{ includePendingOverlay: false, sortPkgBy: "bookings" }}
+          chartData={emptyChartData}
+        />
+      );
+      expect(container).toBeTruthy();
+    });
   });
+});
 
-  test("Aplikasi B: recent orders UMKM — perubahan hanya pada columns dan data", () => {
-    render(
-      <DataTable
-        columns={APP_B_TABLE_COLUMNS}
-        data={APP_B_TABLE_DATA}
-        labels={{ Tanggal: "Tanggal", Produk: "Produk", Qty: "Qty", Subtotal: "Subtotal" }}
-      />
-    );
-    expect(screen.getByText("Kopi Arabica 250g")).toBeTruthy();
-    expect(screen.getByText("Teh Hijau 100g")).toBeTruthy();
+// ─── RT-04: ChartCard (topPackagesBar) ───────────────────────
+describe("RT-04: ChartCard (topPackagesBar) — Reusability pada 3 domain berbeda", () => {
+  DOMAINS.forEach((d) => {
+    test(`${d.name}: item teratas`, () => {
+      const { container } = render(
+        <ChartCard
+          widget={{ id: "top", type: "topPackagesBar", label: "topPackages", icon: "TrendingUp" }}
+          labels={{ ...chartLabels, topPackages: `Teratas ${d.name}` }}
+          loading={false}
+          filters={{ includePendingOverlay: false, sortPkgBy: "bookings" }}
+          chartData={emptyChartData}
+        />
+      );
+      expect(container).toBeTruthy();
+    });
+  });
+});
+
+// ─── RT-05: DataTable ────────────────────────────────────────
+describe("RT-05: DataTable — Reusability pada 3 domain berbeda", () => {
+  DOMAINS.forEach((d) => {
+    test(`${d.name}: tabel data dengan kolom domain-specific`, () => {
+      const { container } = render(<DataTable columns={d.tableColumns} data={d.tableData} labels={{}} />);
+      expect(container).toBeTruthy();
+      expect(screen.getByText(d.tableData[0].customerName)).toBeTruthy();
+    });
+  });
+});
+
+// ─── RT-06: FilterPanel ──────────────────────────────────────
+describe("RT-06: FilterPanel — Reusability pada 3 domain berbeda", () => {
+  DOMAINS.forEach((d) => {
+    test(`${d.name}: filter panel dengan label domain-specific`, () => {
+      const { container } = render(
+        <FilterPanel filters={d.filters} labels={d.filterLabels} onFilterChange={noop} onResetFilters={noop} />
+      );
+      expect(container).toBeTruthy();
+      expect(screen.getByText(d.filterLabels.allStatus)).toBeTruthy();
+    });
+  });
+});
+
+// ─── RT-07: SetupWizard ──────────────────────────────────────
+describe("RT-07: SetupWizard — Reusability pada 3 domain berbeda", () => {
+  DOMAINS.forEach((d) => {
+    test(`${d.name}: wizard menampilkan issues domain-specific`, () => {
+      const { container } = render(<SetupWizard issues={d.wizardIssues} onDismiss={noop} />);
+      expect(container).toBeTruthy();
+      expect(screen.getByText(d.wizardIssues[0])).toBeTruthy();
+    });
   });
 });

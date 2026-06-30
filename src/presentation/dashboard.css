@@ -453,7 +453,10 @@
   grid-template-columns: 1fr;
   gap: 16px;
 }
-@media (min-width: 1024px) { .rdb-charts-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) {
+  .rdb-charts-grid { grid-template-columns: repeat(2, 1fr); }
+  .rdb-charts-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 
 /* ─── SidebarNavigation ──────────────────────────────────────────────── */
 .rdb-sidebar { display: flex; flex-direction: column; width: 240px; min-height: 100vh; background: var(--rdb-bg-card); border-right: 1px solid var(--rdb-border); }

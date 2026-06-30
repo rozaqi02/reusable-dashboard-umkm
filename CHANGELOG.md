@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.3.7] - 2026-06-30
+
+### Removed
+
+1. **Domain-specific presets dihapus** — File `cidikaWidgetConfig.js`, `tokoSepatuWidgetConfig.js`, `dummyUmkmWidgetConfig.js`, `cidikaSupabaseSource.js`, `tokoSepatuSupabaseSource.js`, `cidikaDashboardAdapter.js`, `tokoSepatuDashboardAdapter.js`, dan `dummyUmkmDashboardAdapter.js` dihapus. Modul kini hanya menyediakan jalur universal (`createUniversalSource` + `adaptUniversalData` + `createUniversalWidgetConfig`) yang dikonfigurasi melalui SetupWizard.
+
+### Added
+
+1. **Reusability test RT-04 s.d. RT-07** — Pengujian reusability diperluas dari 3 menjadi 7 skenario (StatCard, ChartCard dailyArea, ChartCard statusPie, ChartCard topBar, DataTable, FilterPanel, SetupWizard) dengan 3 domain (Cidika Travel, StepUp Shoes, Laundry App).
+2. **CSS mock untuk Jest** — `tests/__mocks__/styleMock.cjs` ditambahkan agar SetupWizard (yang mengimpor CSS) dapat di-test tanpa error.
+
+### Fixed
+
+1. **Layout chart ganjil** — CSS `.rdb-charts-grid > :last-child:nth-child(odd)` ditambahkan agar chart terakhir pada grid 2-kolom dengan jumlah ganjil span full width.
+2. **Export `index.js` dibersihkan** — Export untuk file domain-specific yang sudah dihapus dihapus dari barrel export.
+
 ## [1.3.4] - 2026-06-23
 
 ### Fixed

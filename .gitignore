@@ -34,3 +34,26 @@ tests/integration/
 
 # Test artifacts
 test_mermaid_ink.png
+
+# Thesis / laporan files (not part of npm package)
+*.svg
+*.png
+*.docx
+*.md
+!README.md
+!CHANGELOG.md
+!LICENSE
+Diagram_Skripsi_Revisi/
+diagram_sequence_5_integrasi.*
+draft_bab5_tambahan.md
+revisi_laporan_akurat.md
+laporan_*.docx
+laporan_*.txt
+insert_to_docx.cjs
+update_docx_*.cjs
+fix_docx_*.cjs
+fix_duplicates.cjs
+fix_final.cjs
+extract_latest_thesis.cjs
+thesis_full.txt
+thesis_v*.txt
