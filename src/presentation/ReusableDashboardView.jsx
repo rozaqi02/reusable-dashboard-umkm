@@ -116,7 +116,11 @@ export function ReusableDashboardView({
           ) : null}
 
           <FilterPanel filters={filters} labels={labels}
-            onFilterChange={onFilterChange} onResetFilters={onResetFilters} />
+            onFilterChange={onFilterChange} onResetFilters={onResetFilters}
+            showAudience={Boolean(
+              config?.widgets?.charts?.some(c => c.type === "audiencePie") ||
+              config?.widgets?.table?.columns?.some(c => c.id === "audience")
+            )} />
         </div>
 
         

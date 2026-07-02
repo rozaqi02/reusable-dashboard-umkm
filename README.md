@@ -3,7 +3,7 @@
 Modul dashboard admin reusable untuk aplikasi UMKM berbasis React + Supabase.
 Mendukung berbagai domain bisnis secara plug-and-play menggunakan fitur otomatisasi Setup Wizard tanpa perlu menulis file konfigurasi secara manual. CSS sudah ter-bundle — tidak memerlukan konfigurasi Tailwind CSS tambahan.
 
-[![version](https://img.shields.io/badge/version-1.3.8-blue)](./CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.3.9-blue)](./CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 [![npm](https://img.shields.io/badge/npm-%40rozaqi02%2Freusable--dashboard-red)](https://www.npmjs.com/package/@rozaqi02/reusable-dashboard)
 

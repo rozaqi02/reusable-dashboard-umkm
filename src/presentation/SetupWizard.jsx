@@ -49,7 +49,7 @@ CREATE POLICY "dashboard_auth" ON public.${tbl}
 
 
 function generateCode({ tableName, colDate, colStatus, colTotal,
-                        colCustomer, colItem, dashTitle,
+                        colCustomer, colItem, colAudience, dashTitle,
                         confirmedValue, pendingValue }) {
   const title     = dashTitle      || "Dashboard";
   const confirmed = confirmedValue || "confirmed";
@@ -57,11 +57,13 @@ function generateCode({ tableName, colDate, colStatus, colTotal,
   const custCol   = colCustomer    || "customer_name";
   const itemCol   = colItem        || "-";
   const totalCol  = colTotal       || "";
+  const audCol    = colAudience    || "";
 
   const cols = ["id", colDate, colStatus,
     ...(totalCol ? [totalCol] : []),
     ...(custCol !== "customer_name" ? [custCol] : ["customer_name"]),
     ...(itemCol !== "-" ? [itemCol] : []),
+    ...(audCol ? [audCol] : []),
   ].filter(Boolean).join(", ");
 
   const dataSource =
@@ -70,7 +72,7 @@ function generateCode({ tableName, colDate, colStatus, colTotal,
 
 export function createMyDashboardSource(supabase) {
   return {
-    async fetchDashboardSnapshot({ fromISO, toISO, statusScope }) {
+    async fetchDashboardSnapshot({ fromISO, toISO, audience, statusScope }) {
       const allQ = supabase
         .from("${tableName}")
         .select("${cols}")
@@ -85,6 +87,11 @@ export function createMyDashboardSource(supabase) {
         .lte("${colDate}", toISO)
         .order("${colDate}", { ascending: false })
         .limit(50);
+
+      if (audience && ${audCol ? `"${audCol}"` : "null"}) {
+        allQ.eq("${audCol}", audience);
+        recentQ.eq("${audCol}", audience);
+      }
 
       if (statusScope && statusScope !== "all") {
         const dbStatus = statusScope === "confirmed" ? "${confirmed}" : statusScope === "pending" ? "${pending}" : statusScope;
@@ -130,12 +137,14 @@ export function adaptMyDashboardData({ raw, range, dateLocale, labels }) {
   const buckets   = buildDayBuckets(range.daysWindow, range.fromISO, dateLocale);
   const dayMap    = new Map(buckets.map(b => [b.dateKey, b]));
   const statusMap = new Map();
+  const audMap    = new Map();
   let confirmed = 0, revenue = 0;
 
   (raw.bookings || []).forEach(row => {
     const st  = String(row["${colStatus}"] || "").toLowerCase();
     const amt = ${totalCol ? `toNumber(row["${totalCol}"])` : "0"};
     const dk  = String(row["${colDate}"] || "").slice(0, 10);
+    ${audCol ? `const aud = String(row["${audCol}"] || "").toLowerCase();` : ""}
 
     statusMap.set(st, (statusMap.get(st) || 0) + 1);
     const b = dayMap.get(dk);
@@ -143,7 +152,11 @@ export function adaptMyDashboardData({ raw, range, dateLocale, labels }) {
       if (st === "${confirmed}") { b.count++;         b.revenue += amt; }
       if (st === "${pending}")   { b.pendingCount++;                   }
     }
-    if (st === "${confirmed}") { confirmed++; revenue += amt; }
+    if (st === "${confirmed}") {
+      confirmed++;
+      revenue += amt;
+      ${audCol ? `if (aud) { audMap.set(aud, (audMap.get(aud) || 0) + 1); }` : ""}
+    }
   });
 
   const total = (raw.bookings || []).length;
@@ -159,7 +172,7 @@ export function adaptMyDashboardData({ raw, range, dateLocale, labels }) {
       statusDistribution: Array.from(statusMap.entries())
         .sort((a, b) => b[1] - a[1])
         .map(([s, c]) => ({ status: s, count: c, label: labels?.formatStatusLabel?.(s) || s })),
-      audienceDistribution: [],
+      audienceDistribution: ${audCol ? `Array.from(audMap.entries()).map(([a, c]) => ({ audience: a, count: c, label: labels?.formatAudienceLabel?.(a) || a }))` : "[]"},
       topPackages: [],
     },
     table: {
@@ -168,7 +181,7 @@ export function adaptMyDashboardData({ raw, range, dateLocale, labels }) {
         createdAt:     row["${colDate}"],
         customerName:  row["${custCol}"] || "-",
         packageName:   ${itemCol !== "-" ? `row["${itemCol}"] || "-"` : '"-"'},
-        audienceLabel: "-",
+        audienceLabel: ${audCol ? `labels?.formatAudienceLabel?.(row["${audCol}"]) || row["${audCol}"] || "-"` : '"-"'},
         totalIDR:      ${totalCol ? `toNumber(row["${totalCol}"])` : "0"},
         status:        String(row["${colStatus}"] || "").toLowerCase(),
         statusLabel:   labels?.formatStatusLabel?.(row["${colStatus}"]) || row["${colStatus}"] || "-",
@@ -198,14 +211,16 @@ export const myDashboardConfig = {
     ],
     charts: [
       { id:"trend",  type:"dailyArea", label:"dailyTrends",        icon:"BarChart3" },
-      { id:"status", type:"statusPie", label:"statusDistribution", icon:"PieChart"  },
+      { id:"status", type:"statusPie", label:"statusDistribution", icon:"PieChart"  },${audCol ? `
+      { id:"audience", type:"audiencePie", label:"audienceDistribution", icon:"Users" },` : ""}
     ],
     table: {
       id:"recentTx", label:"recentBookings", icon:"Calendar", emptyLabel:"noRecentBookings",
       columns: [
         { id:"date",     label:"date",     accessor:"createdAt",  type:"date"     },
         { id:"customer", label:"customer", accessor:"customerName"                },${itemCol !== "-" ? `
-         { id:"item",     label:"package",  accessor:"packageName"                  },` : ""}${totalCol ? `
+         { id:"item",     label:"package",  accessor:"packageName"                  },` : ""}${audCol ? `
+         { id:"audience", label:"audience", accessor:"audienceLabel"                },` : ""}${totalCol ? `
          { id:"total",     label:"total",    accessor:"totalIDR",   type:"currency" },` : ""}
         { id:"status",   label:"status",   accessor:"statusLabel",
           type:"statusBadge", statusAccessor:"status"                             },
@@ -297,6 +312,7 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
   const [colTotal,  setColTotal]  = useState("");
   const [colCustomer, setColCustomer] = useState("");
   const [colItem,   setColItem]   = useState("");
+  const [colAudience, setColAudience] = useState("");
   const [confirmedVal, setConfirmedVal] = useState("");
   const [pendingVal,   setPendingVal]   = useState("");
   const [dashTitle,    setDashTitle]    = useState("Dashboard");
@@ -489,6 +505,7 @@ GRANT SELECT ON public.${safeView} TO authenticated;`
     setColTotal(f(["total","total_idr","total_amount","total_price","harga_total","amount","nominal","harga","grand_total"]));
     setColCustomer(f(["customer_name","nama_pelanggan","nama","name","client_name","buyer_name","pelanggan"]));
     setColItem(f(["service_type","item_name","product_name","package_name","layanan","produk","jenis","paket"]));
+    setColAudience(f(["audience","segment","customer_segment","jenis_wisatawan","wisatawan"]));
   }
 
   function copyCode(text, key) {
@@ -504,6 +521,7 @@ GRANT SELECT ON public.${safeView} TO authenticated;`
       colDate, colStatus, colTotal,
       colCustomer: colCustomer || "customer_name",
       colItem:     colItem     || "-",
+      colAudience: colAudience || undefined,
       dashTitle,
       confirmedValue: confirmedVal || "confirmed",
       pendingValue:   pendingVal   || "pending",
@@ -982,7 +1000,7 @@ GRANT SELECT ON public.${safeView} TO authenticated;`
                         {sample.length > 0 && (
                           <PreviewTable
                             rows={sample}
-                            cols={[colDate, colStatus, colTotal, colCustomer].filter(Boolean)}
+                            cols={[colDate, colStatus, colTotal, colCustomer, colAudience].filter(Boolean)}
                           />
                         )}
                       </>
@@ -1055,6 +1073,7 @@ GRANT SELECT ON public.${safeView} TO authenticated;`
                     { label:"Kolom Total (uang)",        hint:"Opsional (Rupiah)", val:colTotal,    set:setColTotal,    ph:"total_amount (opsional)" },
                     { label:"Kolom Nama Pelanggan",      hint:"Opsional", val:colCustomer, set:setColCustomer, ph:"customer_name (opsional)" },
                     { label:"Kolom Nama Item / Layanan", hint:"Opsional", val:colItem,     set:setColItem,     ph:"product_name (opsional)" },
+                    { label:"Kolom Segmentasi Pelanggan", hint:"Opsional (domestik/asing)", val:colAudience, set:setColAudience, ph:"audience (opsional)" },
                   ].map(({ label, hint, val, set, ph }) => (
                     <div key={label}>
                       <label className="rdb-label">{label}</label>
@@ -1129,7 +1148,7 @@ GRANT SELECT ON public.${safeView} TO authenticated;`
                     </div>
                     <PreviewTable
                       rows={sample}
-                      cols={[colDate, colStatus, colTotal, colCustomer, colItem].filter(c=>c&&c!=="-")}
+                      cols={[colDate, colStatus, colTotal, colCustomer, colItem, colAudience].filter(c=>c&&c!=="-")}
                     />
                   </div>
                 )}
@@ -1259,6 +1278,7 @@ GRANT SELECT ON public.${safeView} TO authenticated;`
                             total: colTotal,
                             customer: colCustomer || undefined,
                             item: colItem || undefined,
+                            audience: colAudience || undefined,
                           },
                           confirmedValue: confirmedVal || "confirmed",
                           pendingValue: pendingVal || "pending",

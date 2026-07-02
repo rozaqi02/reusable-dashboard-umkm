@@ -7,7 +7,7 @@ const STATUS_OPTIONS  = ["confirmed", "pending", "all"];
 const AUDIENCE_OPTIONS = ["", "domestic", "foreign"];
 const DAY_PRESETS     = [7, 30, 90, 0];
 
-export default function FilterPanel({ filters, labels, onFilterChange, onResetFilters, className = "" }) {
+export default function FilterPanel({ filters, labels, onFilterChange, onResetFilters, showAudience = true, className = "" }) {
   return (
     <div className={["rdb-filter-panel", className].filter(Boolean).join(" ")}>
       
@@ -27,14 +27,16 @@ export default function FilterPanel({ filters, labels, onFilterChange, onResetFi
           <span className="rdb-body">{labels.showPendingOverlay}</span>
         </label>
 
-        <select className="rdb-select" value={filters.audience}
-          onChange={e => onFilterChange("audience", e.target.value)}>
-          {AUDIENCE_OPTIONS.map(a => (
-            <option key={a || "all"} value={a}>
-              {a === "domestic" ? labels.audienceDomestic : a === "foreign" ? labels.audienceForeign : labels.allAudience}
-            </option>
-          ))}
-        </select>
+        {showAudience && (
+          <select className="rdb-select" value={filters.audience}
+            onChange={e => onFilterChange("audience", e.target.value)}>
+            {AUDIENCE_OPTIONS.map(a => (
+              <option key={a || "all"} value={a}>
+                {a === "domestic" ? labels.audienceDomestic : a === "foreign" ? labels.audienceForeign : labels.allAudience}
+              </option>
+            ))}
+          </select>
+        )}
 
         <select className="rdb-select" value={String(filters.daysPreset)}
           onChange={e => onFilterChange("daysPreset", Number(e.target.value))}>
