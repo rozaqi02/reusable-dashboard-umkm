@@ -15,7 +15,7 @@ Mendukung berbagai domain bisnis secara plug-and-play menggunakan fitur otomatis
 2. [📦 Instalasi & Prasyarat](#2-instalasi--prasyarat)
 3. [⚙️ Fitur JOIN / VIEW Builder (Relational Database)](#3-fitur-join--view-builder-relational-database)
 4. [🚀 Production Deployment (Menyimpan Hasil Wizard)](#4-production-deployment-menyimpan-hasil-wizard)
-5. [📦 Pengembangan & Rilis Paket](#5-pengembangan--rilis-paket)
+
 
 ---
 
@@ -99,27 +99,4 @@ Cukup salin masing-masing kode dari tab **Langkah 4 (Kode Jadi)** pada Setup Wiz
 
 ---
 
-## 5. Pengembangan & Rilis Paket
-
-### Skrip Lokal
-```bash
-# Jalankan pengujian unit (Jest)
-npm test
-
-# Build modul ke folder dist/ (ESM & CommonJS)
-npm run build
-```
-
-### Langkah Rilis Versi Baru ke NPM (v1.3.8)
-1. Pastikan Anda sudah login ke registry npm:
-   ```bash
-   npm login
-   ```
-2. Jalankan perintah kenaikan versi dan rilis:
-   ```bash
-   npm version patch  # Menaikkan versi patch, misal: 1.3.7 -> 1.3.8
-   npm publish        # Masukkan kode OTP 2FA saat diminta terminal
-   ```
-
----
 **Made with ❤️ for UMKM Indonesia**
