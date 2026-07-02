@@ -309,6 +309,15 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
   const [copied, setCopied]               = useState("");
   const [showRls, setShowRls]             = useState(false);
 
+  // ── JOIN / VIEW builder state ───────────────────────────────────────────
+  const [showJoinBuilder,  setShowJoinBuilder]  = useState(false);
+  const [joinMainTable,    setJoinMainTable]    = useState("");
+  const [joinRelations,    setJoinRelations]    = useState([]);  // [{relTable,fkLocal,fkRelated,selectedCols:Set}]
+  const [joinTableCols,    setJoinTableCols]    = useState({});  // {tableName:[{column_name}]}
+  const [joinViewName,     setJoinViewName]     = useState("");
+  const [generatedViewSql, setGeneratedViewSql] = useState("");
+  const [joinConfirmed,    setJoinConfirmed]    = useState(false);
+
   
   useEffect(() => {
     if (!supabase) { setDetecting(false); setDetectionDone(true); return; }
@@ -430,6 +439,48 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
     } catch { setColsBlocked(true); }
     finally  { setLoadingCols(false); }
   }, [supabase, columns]);
+
+  // ── Fetch columns for JOIN builder ───────────────────────────────────────────
+  const fetchJoinTableCols = useCallback(async (tbl) => {
+    if (!supabase || !tbl || joinTableCols[tbl]) return;
+    try {
+      let cols = null;
+      const { data: c0, error: e0 } = await supabase
+        .from("rdb_columns").select("column_name").eq("table_name", tbl).order("ordinal_position");
+      if (!e0 && c0?.length) cols = c0;
+      if (!cols) {
+        const { data: sb } = await supabase.from(tbl).select("*").limit(1);
+        if (sb?.length) cols = Object.keys(sb[0]).map(k => ({ column_name: k }));
+      }
+      if (cols) setJoinTableCols(prev => ({ ...prev, [tbl]: cols }));
+    } catch {}
+  }, [supabase, joinTableCols]);
+
+  // ── Generate VIEW SQL ─────────────────────────────────────────────────────
+  function buildViewSQL(mainTable, relations, viewName) {
+    if (!mainTable || !viewName) return "";
+    const safeView = viewName.replace(/[^a-z0-9_]/gi, "_").toLowerCase();
+    const selectParts = [`  ${mainTable}.*`];
+    relations.forEach(rel => {
+      [...(rel.selectedCols || [])].forEach(c =>
+        selectParts.push(`  ${rel.relTable}.${c} AS "${rel.relTable}_${c}"`)
+      );
+    });
+    const joinParts = relations
+      .filter(r => r.relTable && r.fkLocal && r.fkRelated)
+      .map(r => `LEFT JOIN ${r.relTable} ON ${mainTable}.${r.fkLocal} = ${r.relTable}.${r.fkRelated}`);
+    return (
+`-- Jalankan di Supabase SQL Editor:
+CREATE OR REPLACE VIEW public.${safeView} AS
+SELECT
+${selectParts.join(",\n")}
+FROM ${mainTable}
+${joinParts.join("\n")};
+
+GRANT SELECT ON public.${safeView} TO anon;
+GRANT SELECT ON public.${safeView} TO authenticated;`
+    );
+  }
 
   function autoDetect(tbl, cols) {
     const f = (opts) => cols.find(c => opts.includes(c.column_name.toLowerCase()))?.column_name || "";
@@ -693,14 +744,13 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
                   <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:16 }}>
                     {tables.map(tbl => {
                       const isSelected = selectedTable === tbl;
-                      const hasSample  = sampleData[tbl]?.length > 0;
                       const hasColumns = columns[tbl]?.length > 0;
                       return (
                         <button key={tbl} type="button"
                           onClick={() => { setSelectedTable(tbl); analyzeTable(tbl); }}
                           className={`rdb-btn rdb-btn-sm ${isSelected?"rdb-btn-primary":"rdb-btn-secondary"}`}
                           style={{ fontFamily:"monospace", fontSize:"0.82rem" }}>
-                          {isSelected ? "✓ " : ""}
+                          {isSelected ? "\u2713 " : ""}
                           {tbl}
                           {isSelected && hasColumns ? ` (${columns[tbl].length} kolom)` : ""}
                         </button>
@@ -723,10 +773,200 @@ export function SetupWizard({ issues = [], onDismiss, supabase, onComplete }) {
                       className="rdb-btn rdb-btn-secondary rdb-btn-sm"
                       disabled={!selectedTable||loadingCols}
                       onClick={() => analyzeTable(selectedTable)}>
-                      {loadingCols ? "Menganalisis…" : "Analisis tabel"}
+                      {loadingCols ? "Menganalisis\u2026" : "Analisis tabel"}
                     </button>
                   </div>
                 </div>
+
+                {/* JOIN / VIEW Builder */}
+                {!joinConfirmed && (
+                  <div style={{ marginBottom:16 }}>
+                    <button type="button" className="rdb-btn rdb-btn-secondary rdb-btn-sm"
+                      onClick={() => setShowJoinBuilder(v => !v)}>
+                      {showJoinBuilder ? "▲ Sembunyikan" : "⊕ Saya perlu JOIN beberapa tabel"}
+                    </button>
+                    {showJoinBuilder && (
+                      <div className="rdb-wizard-flow" style={{ marginTop:10, padding:"14px 16px" }}>
+                        <div className="rdb-body" style={{ fontWeight:600, marginBottom:4 }}>⚙ Buat VIEW dari beberapa tabel</div>
+                        <div className="rdb-caption" style={{ color:"var(--rdb-text-muted)", marginBottom:12 }}>
+                          Wizard akan men-generate SQL <code>CREATE OR REPLACE VIEW</code> yang menggabungkan
+                          tabel-tabel pilihanmu menggunakan <strong>LEFT JOIN</strong>. Jalankan SQL-nya di
+                          Supabase SQL Editor, lalu lanjutkan wizard dengan nama VIEW sebagai sumber data.
+                        </div>
+
+                        {/* Tabel utama */}
+                        <div style={{ marginBottom:10 }}>
+                          <label className="rdb-label">Tabel utama (main table):</label>
+                          {tables.length > 0 ? (
+                            <select className="rdb-select" style={{ maxWidth:220 }} value={joinMainTable}
+                              onChange={e => { setJoinMainTable(e.target.value); fetchJoinTableCols(e.target.value); setJoinViewName(e.target.value ? `rdb_view_${e.target.value}` : ""); }}>
+                              <option value="">— pilih tabel —</option>
+                              {tables.map(t => <option key={t} value={t}>{t}</option>)}
+                            </select>
+                          ) : (
+                            <input className="rdb-input" style={{ maxWidth:220 }} value={joinMainTable}
+                              onChange={e => { setJoinMainTable(e.target.value); setJoinViewName(e.target.value ? `rdb_view_${e.target.value}` : ""); }}
+                              placeholder="cth: orders" />
+                          )}
+                        </div>
+
+                        {/* Tabel relasi */}
+                        {joinMainTable && (
+                          <div style={{ marginBottom:10 }}>
+                            <div className="rdb-label" style={{ marginBottom:6 }}>Tabel relasi yang di-JOIN:</div>
+                            {joinRelations.map((rel, idx) => {
+                              const relCols = joinTableCols[rel.relTable] || [];
+                              return (
+                                <div key={idx} style={{ background:"var(--rdb-bg-subtle,#f8f8f8)", border:"1px solid var(--rdb-border)", borderRadius:6, padding:"10px 12px", marginBottom:8 }}>
+                                  <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:8, flexWrap:"wrap" }}>
+                                    {tables.length > 0 ? (
+                                      <select className="rdb-select" style={{ maxWidth:160, fontSize:"0.82rem" }} value={rel.relTable}
+                                        onChange={e => { const v=e.target.value; fetchJoinTableCols(v); setJoinRelations(prev => prev.map((r,i) => i===idx?{...r,relTable:v,fkLocal:"",fkRelated:"",selectedCols:new Set()}:r)); }}>
+                                        <option value="">— tabel relasi —</option>
+                                        {tables.filter(t=>t!==joinMainTable).map(t=><option key={t} value={t}>{t}</option>)}
+                                      </select>
+                                    ) : (
+                                      <input className="rdb-input" style={{ maxWidth:160, fontSize:"0.82rem" }} value={rel.relTable}
+                                        onChange={e => { const v=e.target.value; setJoinRelations(prev => prev.map((r,i) => i===idx?{...r,relTable:v,fkLocal:"",fkRelated:"",selectedCols:new Set()}:r)); }}
+                                        placeholder="nama tabel relasi" />
+                                    )}
+                                    <span className="rdb-caption">ON</span>
+                                    {joinTableCols[joinMainTable]?.length > 0 ? (
+                                      <select className="rdb-select" style={{ maxWidth:150, fontSize:"0.82rem", fontFamily:"monospace" }} value={rel.fkLocal}
+                                        onChange={e => setJoinRelations(prev => prev.map((r,i) => i===idx?{...r,fkLocal:e.target.value}:r))}>
+                                        <option value="">FK di {joinMainTable}</option>
+                                        {joinTableCols[joinMainTable].map(c=><option key={c.column_name} value={c.column_name}>{c.column_name}</option>)}
+                                      </select>
+                                    ) : (
+                                      <input className="rdb-input" style={{ maxWidth:150, fontSize:"0.82rem", fontFamily:"monospace" }} value={rel.fkLocal}
+                                        onChange={e => setJoinRelations(prev => prev.map((r,i) => i===idx?{...r,fkLocal:e.target.value}:r))}
+                                        placeholder={`FK di ${joinMainTable}`} />
+                                    )}
+                                    <span className="rdb-caption">=</span>
+                                    {rel.relTable && relCols.length > 0 ? (
+                                      <select className="rdb-select" style={{ maxWidth:150, fontSize:"0.82rem", fontFamily:"monospace" }} value={rel.fkRelated}
+                                        onChange={e => setJoinRelations(prev => prev.map((r,i) => i===idx?{...r,fkRelated:e.target.value}:r))}>
+                                        <option value="">FK di {rel.relTable}</option>
+                                        {relCols.map(c=><option key={c.column_name} value={c.column_name}>{c.column_name}</option>)}
+                                      </select>
+                                    ) : (
+                                      <input className="rdb-input" style={{ maxWidth:150, fontSize:"0.82rem", fontFamily:"monospace" }} value={rel.fkRelated}
+                                        onChange={e => setJoinRelations(prev => prev.map((r,i) => i===idx?{...r,fkRelated:e.target.value}:r))}
+                                        placeholder={rel.relTable ? `PK di ${rel.relTable}` : "PK tabel relasi"} />
+                                    )}
+                                    <button type="button" className="rdb-btn rdb-btn-secondary rdb-btn-sm" style={{ marginLeft:"auto", color:"#c00" }}
+                                      onClick={() => setJoinRelations(prev => prev.filter((_,i)=>i!==idx))}>✕</button>
+                                  </div>
+                                  {rel.relTable && (
+                                    <div>
+                                      {relCols.length > 0 ? (
+                                        <>
+                                          <div className="rdb-caption" style={{ marginBottom:4 }}>Kolom dari <strong>{rel.relTable}</strong> yang diambil ke VIEW (pilih):</div>
+                                          <div style={{ display:"flex", flexWrap:"wrap", gap:4 }}>
+                                            {relCols.map(c => {
+                                              const checked = rel.selectedCols?.has(c.column_name);
+                                              return (
+                                                <button key={c.column_name} type="button"
+                                                  className={`rdb-btn rdb-btn-sm ${checked?"rdb-btn-primary":"rdb-btn-secondary"}`}
+                                                  style={{ fontFamily:"monospace", fontSize:"0.75rem" }}
+                                                  onClick={() => setJoinRelations(prev => prev.map((r,i) => {
+                                                    if (i!==idx) return r;
+                                                    const next = new Set(r.selectedCols||[]);
+                                                    checked ? next.delete(c.column_name) : next.add(c.column_name);
+                                                    return {...r, selectedCols:next};
+                                                  }))}>
+                                                  {checked?"✓ ":""}{c.column_name}
+                                                </button>
+                                              );
+                                            })}
+                                          </div>
+                                        </>
+                                      ) : (
+                                        <div style={{ marginTop:4 }}>
+                                          <div className="rdb-caption" style={{ marginBottom:4 }}>
+                                            Ketik nama kolom dari <strong>{rel.relTable}</strong> yang ingin diambil (pisahkan dengan koma):
+                                          </div>
+                                          <input className="rdb-input" style={{ fontSize:"0.78rem", padding:"4px 8px" }}
+                                            value={[...(rel.selectedCols || [])].join(", ")}
+                                            onChange={e => {
+                                              const vals = e.target.value.split(",").map(s => s.trim()).filter(Boolean);
+                                              setJoinRelations(prev => prev.map((r,i) =>
+                                                i===idx ? { ...r, selectedCols: new Set(vals) } : r
+                                              ));
+                                            }}
+                                            placeholder="cth: product_name, price" />
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                            <button type="button" className="rdb-btn rdb-btn-secondary rdb-btn-sm"
+                              onClick={() => setJoinRelations(prev => [...prev, { relTable:"", fkLocal:"", fkRelated:"", selectedCols:new Set() }])}>
+                              + Tambah tabel relasi
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Nama VIEW */}
+                        {joinMainTable && (
+                          <div style={{ marginBottom:12 }}>
+                            <label className="rdb-label">Nama VIEW (akan dibuat di Supabase):</label>
+                            <input className="rdb-input" style={{ maxWidth:280, fontFamily:"monospace" }} value={joinViewName}
+                              onChange={e => setJoinViewName(e.target.value.replace(/[^a-z0-9_]/gi,"_").toLowerCase())}
+                              placeholder="rdb_view_orders" />
+                          </div>
+                        )}
+
+                        {joinMainTable && joinViewName && (
+                          <button type="button" className="rdb-btn rdb-btn-primary rdb-btn-sm" style={{ marginBottom:12 }}
+                            onClick={() => setGeneratedViewSql(buildViewSQL(joinMainTable, joinRelations, joinViewName))}>
+                            Generate SQL VIEW →
+                          </button>
+                        )}
+
+                        {generatedViewSql && (
+                          <div>
+                            <div className="rdb-caption" style={{ fontWeight:600, marginBottom:4 }}>SQL yang perlu dijalankan di Supabase SQL Editor:</div>
+                            <div style={{ position:"relative" }}>
+                              <button type="button" className="rdb-btn rdb-btn-secondary rdb-btn-sm" style={{ position:"absolute", top:6, right:6 }}
+                                onClick={() => copyCode(generatedViewSql, "viewsql")}>
+                                {copied==="viewsql" ? "✓ Disalin" : "Salin"}
+                              </button>
+                              <pre className="rdb-wizard-code" style={{ fontSize:"0.7rem", paddingRight:60 }}>{generatedViewSql}</pre>
+                            </div>
+                            <div className="rdb-wizard-flow" style={{ marginTop:10, padding:"10px 12px" }}>
+                              <div className="rdb-body" style={{ fontWeight:600, marginBottom:6 }}>Sudah kamu jalankan SQL di atas di Supabase SQL Editor?</div>
+                              <button type="button" className="rdb-btn rdb-btn-primary rdb-btn-sm"
+                                onClick={() => {
+                                  const safeName = joinViewName.replace(/[^a-z0-9_]/gi,"_").toLowerCase();
+                                  setSelectedTable(safeName);
+                                  setJoinConfirmed(true);
+                                  setShowJoinBuilder(false);
+                                  analyzeTable(safeName);
+                                }}>
+                                ✓ Sudah — gunakan <code style={{ fontFamily:"monospace" }}>{joinViewName}</code> sebagai tabel
+                              </button>
+                              <div className="rdb-caption" style={{ marginTop:6, color:"var(--rdb-text-muted)" }}>
+                                Setelah klik, wizard akan menggunakan VIEW ini dan melanjutkan ke Step 3.
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Badge VIEW aktif */}
+                {joinConfirmed && (
+                  <div className="rdb-wizard-tip" style={{ marginBottom:12 }}>
+                    ✓ Menggunakan VIEW <code style={{ fontFamily:"monospace" }}>{selectedTable}</code> sebagai sumber data.{" "}
+                    <button type="button" style={{ background:"none", border:"none", color:"inherit", textDecoration:"underline", cursor:"pointer", padding:0, fontSize:"inherit" }}
+                      onClick={() => { setJoinConfirmed(false); setGeneratedViewSql(""); setShowJoinBuilder(true); }}>Ubah</button>
+                  </div>
+                )}
 
                 
                 {selectedTable && !loadingCols && (
