@@ -1,59 +1,122 @@
+# ─── Dependencies & build ───
 node_modules/
 dist/
-.DS_Store
-.env
-npm-debug.log*
+*.tgz
 
-# Coverage reports
+# ─── Environment & logs ───
+.env
+.env.*
+.npmrc
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# ─── Test & coverage ───
 coverage/
 
-# Toko sepatu app (demo app — build output dan dependencies)
-examples/toko-sepatu-app/node_modules/
-examples/toko-sepatu-app/build/
-examples/toko-sepatu-app/.env
-
-# Dokumen laporan (file binary besar, tidak perlu di repo)
-*.docx
-laporan/extracted_clean.txt
-
-# Editor / IDE settings
+# ─── Editor / IDE / OS ───
 .vscode/
 .idea/
-
-# OS files
+.cursor/
+.grok/
+.DS_Store
 Thumbs.db
+ehthumbs.db
 desktop.ini
 ~WRL*.tmp
 ~$*.docx
+~$*.xlsx
+~$*.pptx
 
-scripts/
-
-playground/
-
-tests/integration/
-
-# Test artifacts
-test_mermaid_ink.png
-
-# Thesis / laporan files (not part of npm package)
-*.svg
-*.png
+# ─── Dokumen skripsi & presentasi (lokal, bukan paket npm) ───
 *.docx
-*.md
-!README.md
-!CHANGELOG.md
+*.pdf
+*.pptx
+*.xlsx
+*.html
+*.zip
+*.xml
+!package-lock.json
+!babel.config.cjs
+!jest.config.cjs
+
+# Teks / skrip sidang & catatan lokal
+*.txt
 !LICENSE
-Diagram_Skripsi_Revisi/
-diagram_sequence_5_integrasi.*
-draft_bab5_tambahan.md
-revisi_laporan_akurat.md
-laporan_*.docx
+Script_Presentasi*
+Presentasi_*
+PPT_*
+Skripsi_*
+Laporan*
+Draft*
+thesis_*.txt
 laporan_*.txt
+_laporan_raw.txt
+Laporan_Progres_*.txt
+Kunci_Hafalan_*.txt
+Daftar_Revisi_*.pdf
+*.backup.*
+*.backup.docx
+laporan/
+daftar_pustaka_pdfs/
+Diagram_Skripsi_Revisi/
+PROJECT.md
+
+# Unpack/edit OOXML & folder kerja laporan (sementara)
+_*/
+_laporan_*/
+_bab*/
+_fix_*/
+_docx*/
+_recover*/
+_good_*
+agent-tools/
+mcps/
+
+# ─── Studi developer independen (Salon) ───
+developer-study-salon/
+salon-app/
+MekarSalon*
+
+# ─── Output diagram & gambar skripsi ───
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.odttf
+Gambar_*
+Arsitektur_Sistem_*
+diagram_sequence_*
+
+# ─── Skrip bantu skripsi (root) — bukan bagian paket npm ───
+/*.js
+generate_*.js
+fix_laporan_*.js
+download_daftar_pustaka.js
+create_journal_draft.js
+create_revisi_skripsi_pdf.js
+retry_failed_pdfs.js
 insert_to_docx.cjs
 update_docx_*.cjs
 fix_docx_*.cjs
 fix_duplicates.cjs
 fix_final.cjs
-extract_latest_thesis.cjs
-thesis_full.txt
-thesis_v*.txt
+extract_*.cjs
+*_docx*.cjs
+recover-docx*.cjs
+fix-*.cjs
+generate-*.cjs
+
+# ─── Folder dev lokal ───
+scripts/
+playground/
+terminals/
+tests/integration/
+examples/
+
+# ─── Markdown (kecuali dokumentasi paket) ───
+*.md
+!README.md
+!CHANGELOG.md
+!src/README.md
